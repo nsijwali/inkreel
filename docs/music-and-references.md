@@ -28,6 +28,16 @@ Place them with `sfx.append({"at": seconds, "what": "page"})` in the story. Use 
 
 To add a new cue, write a generator function in `sound.py` and register it in `GEN` with a gain.
 
+### Using sound files instead (earshot and other libraries)
+
+A cue can also play a sound file. Give it a `file` in place of `what`, plus an optional `gain` (default 0.25, about the level of the generated cues):
+
+```python
+sfx.append({"at": 7.4, "file": "sfx/slide.wav", "gain": 0.4})
+```
+
+Any format ffmpeg reads works. A good source is [earshot](https://github.com/Leonxlnx/earshot), an open-source sound-effects tool: it produces a folder of WAV files plus a `manifest.json` that lists each sound's name, category and length (for example a paper `slide`, a door `thump`, a `tick` or a soft `whoosh`). Copy the files you use into your project folder, check the licence of anything you didn't make yourself, and keep cues quiet and on beats only. File cues follow the same rules as generated ones: they are placed from the timeline, and nothing plays during the planned silence.
+
 ## Reference images
 
 Free illustration references for characters, notes and places are available at **[magnific.com](https://www.magnific.com/)**. Check each image's licence and attribution terms.

@@ -152,9 +152,19 @@ if tl.get("voice"):
 fx = np.zeros((N, 2))
 air = noise(3.2, 80, 900) * env(int(3.2 * SR), 0.3, 1.2)
 fx[: len(air)] += np.stack([air, air * 0.9], 1) * 0.02
+def load_file(path):
+    """A recorded or library sound (any format ffmpeg reads), as mono at SR."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(np.float64)
+
+
 for c in tl["sfx_cues"]:
-    fn, gain = GEN[c["what"]]
-    x = fn() * gain
+    if "file" in c:                                   # a sound file, e.g. from an earshot kit
+        x = load_file(c["file"]) * c.get("gain", 0.25)   # library files are loud; 0.25 sits with the generated cues
+    else:                                             # a generated cue
+        fn, gain = GEN[c["what"]]
+        x = fn() * gain * c.get("gain", 1.0)
     s = int(c["at"] * SR)
     if s >= N:
         continue

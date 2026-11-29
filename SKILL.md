@@ -71,6 +71,7 @@ stack([("x", "I didn't sleep.", 72), ("y", "Had I scared her?", 72)])   # relate
 dips.append({"from": 10.0, "to": 11.2, "gain": 0.25})              # music breath before a reveal
 silence = {"from": 60.6, "to": 61.2}; hero_t = 61.2                # true silence before the punchline
 sfx.append({"at": 7.4, "what": "creak"})   # creak paper_tap unfold pen page tick chair pencil door tear
+sfx.append({"at": 9.0, "file": "sfx/slide.wav", "gain": 0.4})   # or a sound file (e.g. an earshot kit)
 ```
 
 - `text(..., lines=[...])` sets how a note or printed page breaks.

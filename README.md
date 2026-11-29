@@ -29,7 +29,7 @@ There are 14 ready-made scenes set in a Korean school and neighbourhood in autum
 
 Captions, notes and signs share one handwriting font, Nanum Pen Script, and sit directly on the drawing with no boxes behind them. Notes and letters look like quick pencil sketches, with hatched shadows, tape and push-pins.
 
-Each line stays on screen for 1 s plus 0.3 s per word once it has fully appeared. Related lines can share a screen, and reveals get one to themselves. Under that, you can add a music bed of your own, which dips before reveals and drops to silence before the punchline, and you can attach a voice file to any line for narration. The kit generates quiet sound cues (paper, pen, creaks, clock ticks) and masters the mix to −14 LUFS.
+Each line stays on screen for 1 s plus 0.3 s per word once it has fully appeared. Related lines can share a screen, and reveals get one to themselves. Under that, you can add a music bed of your own, which dips before reveals and drops to silence before the punchline, and you can attach a voice file to any line for narration. The kit generates quiet sound cues (paper, pen, creaks, clock ticks), or plays sound files you supply, for example from an [earshot](https://github.com/Leonxlnx/earshot) kit, and masters the mix to −14 LUFS.
 
 A timeline check runs before rendering, and a QA report runs after it. The report covers whether the hook is readable, the loudness, the planned silence, and contact sheets of the frames.
 
