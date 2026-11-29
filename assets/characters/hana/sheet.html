@@ -1,0 +1,343 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Pen; src: url(../../../kit/fonts/NanumPenScript-Regular.ttf); }
+html, body { margin: 0; background: #fbf8f1; }
+svg { display: block; }
+text { font-family: Pen; fill: #2a2321; }
+</style></head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="2400" height="1400" viewBox="0 0 2400 1400"></svg>
+<script>
+// Hana (하나), 17. Same webtoon language as the Day 88 kids: ~95 units tall, big head
+// (rx 7, ry 8), dot eyes, pink blush, flat fills, dark clean outline.
+const C = { line:'#2a2321', skin:'#ffd9c2', blush:'#f4a39b', hair:'#2c2a30', hairHi:'#6f7680',
+  hood:'#f8c8d4', hoodSh:'#e9a9ba', sock:'#fbfaf7', skirt:'#2a2d33', pleat:'#4a4e56', tights:'#3b3f47',
+  shoe:'#f4f2ee', teal:'#ffd27a', red:'#d9654a', wire:'#f4f2ee', paper:'#fbf8f1', ghost:'#d9b896' };
+const LW = 0.6;
+const P = (d, fill='none', w=LW, x='') => `<path d="${d}" fill="${fill}" stroke="${w ? C.line : 'none'}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+const E = (cx, cy, rx, ry, fill, w=LW, x='') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${w ? C.line : 'none'}" stroke-width="${w}" ${x}/>`;
+const limb = (pts, w, fill) => { const d = 'M' + pts.map(p => p.join(' ')).join(' L');
+  return `<path d="${d}" fill="none" stroke="${C.line}" stroke-width="${w + LW * 2}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; };
+const mir = pts => pts.map(([x, y]) => [-x, y]);
+const plane = (x, y, s=1, r=0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${P('M0 0 L6 2.2 L0 4.4 L1.6 2.2Z', C.red, 0.45)}${P('M1.6 2.2 L6 2.2', 'none', 0.35)}</g>`;
+
+
+// bare legs with a feminine taper: fuller thigh, soft knee, a calf curve, slim ankle,
+// and short white ankle socks
+const lerp = (a, b, t) => a + (b - a) * t;
+function leg(pts, back = 0) {
+  const [h, k, a] = pts, N = 28;
+  const at = t => t <= 0.5 ? [lerp(h[0], k[0], t * 2), lerp(h[1], k[1], t * 2)] : [lerp(k[0], a[0], t * 2 - 1), lerp(k[1], a[1], t * 2 - 1)];
+  const W = t => t < 0.5 ? lerp(7.6, 3.9, Math.pow(t / 0.5, 1.3))
+    : (u => u < 0.3 ? lerp(3.9, 4.4, Math.sin(u / 0.3 * Math.PI / 2)) : lerp(4.3, 2.2, Math.pow((u - 0.3) / 0.7, 0.8)))((t - 0.5) / 0.5);
+  const calf = t => t < 0.5 ? 0.3 * Math.sin(t / 0.5 * Math.PI) : Math.max(0, Math.sin((t - 0.5) / 0.5 * Math.PI * 1.15)) * 1.1;
+  const L = [], R = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, p = at(t), q0 = at(Math.max(0, t - 0.07)), q1 = at(Math.min(1, t + 0.07));
+    let dx = q1[0] - q0[0], dy = q1[1] - q0[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    const w = W(t) / 2, wl = w + back * calf(t); L.push([p[0] - dy * wl, p[1] + dx * wl]); R.push([p[0] + dy * w, p[1] - dx * w]);
+  }
+  const pts2 = [...L, ...R.reverse()].map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2));
+  let out = P('M' + pts2.join(' L') + 'Z', C.skin, LW * 0.9);
+  const s0 = at(0.9), s1 = at(1); let dx = s1[0] - s0[0], dy = s1[1] - s0[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+  const c = [s1[0] - dx * 1.2, s1[1] - dy * 1.2], w = 1.45;
+  out += P(`M${c[0] - dy * w - dx * 1.2} ${c[1] + dx * w - dy * 1.2} L${c[0] + dy * w - dx * 1.2} ${c[1] - dx * w - dy * 1.2} L${c[0] + dy * w + dx * 1.4} ${c[1] - dx * w + dy * 1.4} L${c[0] - dy * w + dx * 1.4} ${c[1] + dx * w + dy * 1.4}Z`, C.sock, LW * 0.7);
+  return out;
+}
+
+// ---------- head, front view (centre 0,-86) ----------
+function headFront(o = {}) {
+  const { bangs='down', eyes='hidden', mouth='small', blush=1, sweat=false, look=0 } = o;
+  let s = '';
+  s += P('M-9 -86 Q-9.6 -96.6 0 -96.4 Q9.6 -96.6 9 -86 L8.4 -78.6 Q7.4 -77.2 6.2 -77.8 L6 -80 L-6 -80 L-6.2 -77.6 Q-7.8 -76.8 -8.8 -78.2Z', C.hair);
+  s += E(0, -86, 7, 8, C.skin);
+  s += E(7.1, -84.2, 1.1, 1.7, C.skin, LW * 0.8);                       // ear, hair tucked behind it
+  s += `<circle cx="7.4" cy="-81.4" r="1.15" fill="none" stroke="#c4c8cf" stroke-width="0.5"/>`; // hoop
+  s += E(6.6, -84.6, 0.75, 0.75, C.wire, LW * 0.6);                    // earbud
+  s += E(-3.7, -81.8, 1.6 * blush, 0.85 * blush, C.blush, 0, 'opacity="0.85"');
+  s += E(3.7, -81.8, 1.6 * blush, 0.85 * blush, C.blush, 0, 'opacity="0.85"');
+  const ey = -85.6 + look;
+  if (eyes === 'open' || eyes === 'glint') {
+    s += E(-3, ey, 0.75, 1.1, C.line, 0) + E(3, ey, 0.75, 1.1, C.line, 0);
+    if (eyes === 'glint') s += E(-2.7, ey - 0.4, 0.3, 0.3, C.teal, 0) + E(3.3, ey - 0.4, 0.3, 0.3, C.teal, 0);
+  } else if (eyes === 'closed') {
+    s += P(`M-4.1 ${ey} q1.1 0.9 2.2 0 M1.9 ${ey} q1.1 0.9 2.2 0`, 'none', LW * 0.8);
+  }
+  s += P('M0.15 -83.1 q0.55 0.5 0 0.9', 'none', LW * 0.6);
+  const M = { small:'M-0.8 -79.9 q0.8 0.35 1.6 0', smile:'M-1.2 -80.2 q1.2 1.2 2.4 0',
+    press:'M-1 -79.8 L1 -79.9', soft:'M-0.9 -80.1 q0.9 0.8 1.8 0' }[mouth];
+  s += P(M, 'none', LW * 0.75);
+  s += P('M-7.6 -88 Q-8.6 -82 -7.8 -77.2 Q-6.8 -76.6 -5.8 -77.6 Q-6.4 -82 -5.6 -86Z', C.hair);  // face-framing strand
+  s += P('M7.6 -88.4 Q8.4 -86.6 8.1 -85.8 Q7.1 -86.4 6.3 -87Z', C.hair);
+  s += bangs === 'down'
+    ? P('M-7.3 -87.6 Q-7.8 -95.6 0 -95.6 Q7.8 -95.6 7.3 -87.6 L7.1 -84.4 Q5.8 -85.4 4.8 -84 Q3.4 -85.2 2.2 -83.8 Q0.8 -85.2 -0.4 -83.8 Q-1.8 -85.2 -3 -83.8 Q-4.4 -85.2 -5.4 -84 Q-6.4 -85.4 -7.1 -84.4Z', C.hair)
+    : P('M-7.3 -87.6 Q-7.8 -95.6 0 -95.6 Q7.8 -95.6 7.3 -87.6 Q5.4 -89.4 3.6 -88.8 Q1.6 -90.6 -0.6 -88.6 Q-3 -89.6 -4.6 -86.4 Q-6 -87.4 -7.1 -86Z', C.hair);
+  s += `<path d="M-4.2 -93.8 q2 -0.9 4 -0.7 M2.6 -93.9 q1.2 0 2.2 0.5" stroke="${C.hairHi}" stroke-width="0.55" fill="none" stroke-linecap="round"/>`;
+  if (sweat) s += P('M8.6 -92 q-1 1.6 0 2.2 q1 -0.6 0 -2.2Z', '#bfe6ee', LW * 0.6);
+  return s;
+}
+
+// ---------- full figure, front view (feet at y = 0) ----------
+function front(o = {}) {
+  const { arms='down', hunch=0, toes=false, tilt=0, pigeon=false, flare=0 } = o;
+  const sy = -73 - hunch * 1.2;
+  let s = '';
+  // legs + shoes
+  const lx = toes ? 3.2 : 3.5, ay = toes ? -6 : -4.2;
+  s += leg([[-lx, -40], [-lx - 0.2, -22], [-lx, ay]]);
+  s += leg([[lx, -40], [lx + 0.2, -22], [lx, ay]]);
+  for (const sg of [-1, 1]) {
+    const x = sg * lx, r = pigeon ? -sg * 14 : 0;
+    s += toes
+      ? `<g transform="translate(${x} ${ay + 1.4})">${E(0, 1.8, 2.2, 2.8, C.shoe)}${P('M-1.6 3.4 L1.6 3.4', 'none', LW * 0.5)}</g>`
+      : `<g transform="translate(${x} -2.2) rotate(${r})">${E(0, 0, 3.2, 2.2, C.shoe)}${P('M-3 1.6 L3 1.6 M-1 -1.2 l2 0 M-1 -0.3 l2 0', 'none', LW * 0.5)}</g>`;
+  }
+  // skirt
+  const fw = 11.2 + flare;
+  s += P(`M-8.4 -50 L${-fw} -36.8 Q0 -35.2 ${fw} -36.8 L8.4 -50Z`, C.skirt);
+  s += `<path d="M-5 -49.6 L${-5 - flare * 0.4 - 1.4} -36.4 M-1.6 -49.6 L-2 -35.8 M2 -49.6 L2.4 -35.8 M5.4 -49.6 L${5.4 + flare * 0.4 + 1.4} -36.4" stroke="${C.pleat}" stroke-width="0.45" fill="none"/>`;
+  // hoodie
+  s += P(`M-1.9 -79 L-1.9 ${sy - 1} L1.9 ${sy - 1} L1.9 -79Z`, C.skin);
+  s += P(`M-10 ${sy} Q-12.6 -60 -11 -46.4 Q0 -44.6 11 -46.4 Q12.6 -60 10 ${sy} Q0 ${sy - 3} -10 ${sy}Z`, C.hood);
+  s += P('M-10.8 -48.6 Q0 -46.8 10.8 -48.6', 'none', LW * 0.6);
+  s += P('M-6 -58.5 L6 -58.5 L7.6 -50.4 Q0 -49.4 -7.6 -50.4Z M-6 -58.5 L-7.6 -53 M6 -58.5 L7.6 -53', 'none', LW * 0.6);
+  s += P(`M-6.6 ${sy - 1.4} Q0 ${sy + 3.6} 6.6 ${sy - 1.4} Q4.6 ${sy - 5} 0 ${sy - 4.6} Q-4.6 ${sy - 5} -6.6 ${sy - 1.4}Z`, C.hoodSh);   // hood bunched at the neck
+  s += P(`M-1.9 -79 L-1.9 ${sy - 3.4} Q0 ${sy - 2.4} 1.9 ${sy - 3.4} L1.9 -79Z`, C.skin, LW * 0.8);
+  s += P(`M-1.8 ${sy + 0.8} L-2.2 ${sy + 9.4} M1.8 ${sy + 0.8} L2.4 ${sy + 9.8}`, 'none', LW * 0.6);
+  s += E(-2.2, sy + 10, 0.4, 0.7, C.shoe, LW * 0.5) + E(2.4, sy + 10.4, 0.4, 0.7, C.shoe, LW * 0.5);
+  // earphone wire into the pocket, phone strap with the red paper plane
+  s += `<path d="M6.6 -84 Q6.4 -78 4.2 ${sy + 1} Q3 -66 3.6 -58.6" stroke="${C.line}" stroke-width="0.75" fill="none"/><path d="M6.6 -84 Q6.4 -78 4.2 ${sy + 1} Q3 -66 3.6 -58.6" stroke="${C.wire}" stroke-width="0.35" fill="none"/>`;
+  s += P('M6.6 -55 Q7.4 -52.6 8.6 -51.6', 'none', LW * 0.5) + plane(8.2, -51.8, 0.55, 30);
+  // arms
+  const sh = [9.6, sy + 1.2];
+  if (arms === 'down') {
+    for (const m of [1, -1]) {
+      const pts = [[sh[0] * m, sh[1]], [11.6 * m, -60], [12.4 * m, -48]];
+      s += limb(pts, 4.4, C.hood) + E(12.5 * m, -45.6, 1.3, 1.0, C.skin, LW * 0.7);
+    }
+  } else if (arms === 'pocket') {
+    for (const m of [1, -1]) s += limb([[sh[0] * m, sh[1]], [12.6 * m, -61], [6.2 * m, -54.4]], 4.4, C.hood);
+  } else if (arms === 'spread') {
+    for (const m of [1, -1]) {
+      s += limb([[sh[0] * m, sh[1]], [20 * m, -76.4], [29.6 * m, -84.4]], 4.0, C.hood);
+      s += `<g transform="translate(${31.4 * m} -85.4) rotate(${-38 * m})">${E(0, 0, 2.1, 1.5, C.skin, LW * 0.8)}</g>`;
+    }
+  }
+  s += `<g transform="translate(0 ${hunch * 1.4}) rotate(${tilt} 0 -78)">${headFront(o)}</g>`;
+  return s;
+}
+
+// ---------- profile (facing +x, feet at y = 0) ----------
+function sneaker(a) {
+  return P(`M${a[0] - 2.2} ${a[1] - 1.6} Q${a[0] + 1} ${a[1] - 2.6} ${a[0] + 3.6} ${a[1] - 0.6} Q${a[0] + 7.4} ${a[1] - 0.2} ${a[0] + 7.2} ${a[1] + 1.6} L${a[0] + 7} ${a[1] + 2.6} L${a[0] - 2.6} ${a[1] + 2.6} Q${a[0] - 3} ${a[1]} ${a[0] - 2.2} ${a[1] - 1.6}Z`, C.shoe)
+    + P(`M${a[0] - 2.6} ${a[1] + 1.4} L${a[0] + 7} ${a[1] + 1.4}`, 'none', LW * 0.5);
+}
+function headSide(o = {}) {
+  const { eyes='hidden', mouth='small', lying=false } = o;
+  let s = '';
+  if (lying) s += P('M-7.8 -77.6 Q-10.6 -81 -10.8 -86 Q-11 -92.6 -8.2 -96 Q-4 -98.6 1 -97.6 L0 -90Z', C.hair); // hair fanned on the pillow
+  s += E(1.2, -86, 7, 8, C.skin);
+  s += E(5.4, -81.8, 1.6, 0.9, C.blush, 0, 'opacity="0.85"');
+  if (eyes !== 'hidden') {
+    s += eyes === 'closed' ? P('M5.1 -85.4 q1.1 0.9 2.2 0', 'none', LW * 0.8) : E(6.2, -85.6, 0.7, 1.05, C.line, 0);
+    if (eyes === 'glint') s += E(6.5, -86.1, 0.3, 0.3, C.teal, 0);
+  }
+  s += P('M8.1 -83.2 q0.85 0.7 0.05 1.2', 'none', LW * 0.6);
+  s += P(mouth === 'smile' ? 'M6.1 -80.2 q0.8 0.8 1.6 -0.2' : 'M6.2 -80 q0.6 0.35 1.3 -0.1', 'none', LW * 0.75);
+  s += lying
+    ? P('M-7.6 -77.4 Q-9.4 -87 -6.6 -93.4 Q-0.4 -97.8 5.8 -94.8 Q9.2 -92.8 8.6 -89.2 Q7 -88.8 5.6 -88.2 Q3.6 -88.6 2.4 -86.4 Q0.8 -83 -0.6 -80 Q-2 -77.6 -3.6 -77Z', C.hair)
+    : P('M-7.6 -77.4 Q-9.4 -87 -6.6 -93.4 Q-0.4 -97.8 5.8 -94.8 Q9.6 -92.6 9.4 -88 L9.2 -84.2 Q8.4 -85.2 7.6 -84 Q6.8 -85.4 5.8 -84.2 Q5 -86.6 3.6 -87.2 Q1.2 -86.4 0.6 -83 Q0.2 -79.4 -1.2 -77.6 Q-4.4 -76.4 -7.6 -77.4Z', C.hair);
+  s += `<path d="M-3.6 -94.6 q2 -1 4 -0.9 M-6 -90.6 q0.5 -1.4 1.4 -2.2" stroke="${C.hairHi}" stroke-width="0.55" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="0.4" cy="-79.8" r="1.1" fill="none" stroke="#c4c8cf" stroke-width="0.5"/>`;
+  return s;
+}
+function side(o = {}) {
+  const { pose='stand' } = o;
+  let s = '';
+  if (pose === 'stand') {
+    s += leg([[-0.6, -40], [-0.8, -22], [-1.2, -4.4]], 1) + sneaker([-1.2, -3]);
+    s += leg([[0.8, -40], [1, -22], [1.6, -4.4]], 1) + sneaker([1.6, -3]);
+    s += P('M-6.8 -50 L-9 -36.8 Q0 -35.6 9.4 -37 L7.6 -50Z', C.skirt);
+    s += `<path d="M-3 -49.6 L-4.4 -36 M1 -49.8 L1 -35.6 M4.6 -49.8 L5.8 -36.2" stroke="${C.pleat}" stroke-width="0.45" fill="none"/>`;
+  } else {       // lying on her back, knees up, shoes off
+    s += leg([[-0.4, -40], [11.6, -28.6], [-4.4, -14.6]], 1) + E(-5.8, -12.6, 1.6, 3.2, C.sock, LW * 0.8);
+    s += leg([[0.8, -40], [13.6, -30], [-3, -15.6]], 1) + E(-4.4, -13.4, 1.6, 3.2, C.sock, LW * 0.8);
+    s += P('M-6.8 -50 L-8 -38 Q2 -33.8 10.6 -33.2 L7.6 -50Z', C.skirt);
+  }
+  s += P('M-0.4 -78.6 L-0.6 -73.4 L3 -73.4 L3.2 -78.6Z', C.skin);
+  s += P('M-5.6 -73.4 Q-9 -62 -7.6 -46.2 Q0 -45.2 8.4 -46.4 Q9.6 -60 6.4 -72.6 Q1 -75.6 -5.6 -73.4Z', C.hood);
+  s += P('M-7.8 -48.4 Q0 -47.4 8.6 -48.6 M2 -58 L7.8 -57.8 L8.8 -50.6', 'none', LW * 0.6);
+  s += P('M-5.2 -74.6 Q-9.8 -73 -8.8 -66.4 Q-7 -67 -5.4 -70.4Z', C.hoodSh);
+  s += P('M6.2 -72.6 L6.8 -64', 'none', LW * 0.6) + E(6.8, -63.6, 0.4, 0.7, C.shoe, LW * 0.5);
+  s += `<path d="M1.6 -80 Q2.6 -75 3.4 -70 Q4.6 -62 5 -58" stroke="${C.line}" stroke-width="0.75" fill="none"/><path d="M1.6 -80 Q2.6 -75 3.4 -70 Q4.6 -62 5 -58" stroke="${C.wire}" stroke-width="0.35" fill="none"/>`;
+  if (pose === 'stand') {
+    s += P('M8.4 -53.6 Q9.2 -51.6 9.4 -50', 'none', LW * 0.5) + plane(8.6, -50.4, 0.55, 40);
+  }
+  s += headSide({ ...o, lying: pose === 'lie' });
+  if (pose === 'stand') {
+    s += limb([[1, -71.4], [2.4, -60], [3.4, -48.4]], 4.4, C.hood) + E(3.7, -45.8, 1.3, 1.0, C.skin, LW * 0.7);
+  } else {
+    // both hands hold the phone above her face; elbows rest down toward the bed
+    s += `<path d="M13.2 -84.2 L13.2 -73.8 L7.8 -80.4 L7.8 -89Z" fill="${C.teal}" opacity="0.22"/>`;
+    s += limb([[-0.2, -71], [-0.6, -60.4], [11.8, -73.6]], 4.2, C.hoodSh);
+    s += limb([[1, -71.4], [1.6, -60], [12.2, -82.2]], 4.4, C.hood);
+    s += P('M13.4 -84.4 h1.6 v10.8 h-1.6Z', '#1d2026', LW * 0.7);
+    s += `<rect x="13.2" y="-83.6" width="0.45" height="9.2" fill="${C.teal}"/>`;
+    s += E(13.4, -74.2, 1.6, 1.3, C.skin, LW * 0.7) + E(13.6, -82.8, 1.6, 1.3, C.skin, LW * 0.7);
+    s += P('M15 -74 Q17.4 -71.6 17.2 -69.2', 'none', LW * 0.5) + plane(16, -69.6, 0.55, 80);
+  }
+  return s;
+}
+
+// a faceless passer-by, as in the video's men who never look
+function ghost(x, y, s, flip=1) {
+  return `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})" opacity="0.95">
+    ${E(0, -86, 6.6, 7.6, C.ghost, 0)}
+    <path d="M-9 -74 Q-12 -50 -10 -40 L-4 -40 L-4.6 0 L-0.6 0 L0 -36 L1 0 L5 0 L4.6 -40 L10 -40 Q12 -52 9 -74 Q0 -77 -9 -74Z" fill="${C.ghost}"/></g>`;
+}
+
+// ---------- layout ----------
+const svg = document.getElementById('s');
+let out = '';
+const T = (x, y, txt, size=40, extra='') => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${txt}</text>`;
+const fig = (x, y, sc, body) => `<g transform="translate(${x} ${y}) scale(${sc})">${body}</g>`;
+
+out += T(60, 92, 'HANA (하나), 17', 84) + T(560, 92, 'the girl no one noticed · character sheet', 46, 'fill="#6b6460"');
+
+// turnaround
+out += fig(250, 1010, 9, front({ arms:'down' }));
+out += fig(610, 1010, 9, side({ pose:'stand' }));
+out += `<line x1="70" y1="1012" x2="760" y2="1012" stroke="#cfc8bb" stroke-width="2"/>`;
+out += T(200, 1062, 'front', 40) + T(560, 1062, 'side', 40);
+
+// pose panels
+const panel = (x, y, w, h, dark) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${dark ? '#11161c' : '#f3efe6'}" stroke="#2a2321" stroke-width="3"/>`;
+const PY = 150, PH = 620, PW = 500;
+const X1 = 830, X2 = 1360, X3 = 1890;
+out += `<defs>
+  <clipPath id="c1"><rect x="${X1}" y="${PY}" width="${PW}" height="${PH}" rx="18"/></clipPath>
+  <clipPath id="c2"><rect x="${X2}" y="${PY}" width="${PW}" height="${PH}" rx="18"/></clipPath>
+  <clipPath id="c3"><rect x="${X3}" y="${PY}" width="${PW}" height="${PH}" rx="18"/></clipPath>
+  <radialGradient id="glow" cx="${X2 + 175}" cy="${PY + 345}" r="360" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#ffcf8a" stop-opacity="0.12"/><stop offset="0.5" stop-color="#140a05" stop-opacity="0.05"/><stop offset="1" stop-color="#140a05" stop-opacity="0.72"/></radialGradient>
+  <linearGradient id="roomwarm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2416"/><stop offset="0.6" stop-color="#5a3518"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient>
+  <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcc6e"/><stop offset="0.55" stop-color="#ffb04a"/><stop offset="1" stop-color="#f07a2e"/></linearGradient>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d6ae"/><stop offset="1" stop-color="#e9b987"/></linearGradient>
+  <filter id="soft2"><feGaussianBlur stdDeviation="2.4"/></filter>
+  <radialGradient id="spot" cx="${X3 + 250}" cy="${PY + 280}" r="420" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#1a0c04" stop-opacity="0"/><stop offset="0.6" stop-color="#1a0c04" stop-opacity="0.1"/><stop offset="1" stop-color="#1a0c04" stop-opacity="0.75"/></radialGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.teal}" stop-opacity="0.35"/><stop offset="1" stop-color="${C.teal}" stop-opacity="0.04"/></linearGradient>
+</defs>`;
+
+// 1 — unseen: in public she makes herself small; people walk past
+out += panel(X1, PY, PW, PH, false);
+out += `<g clip-path="url(#c1)"><rect x="${X1}" y="${PY}" width="${PW}" height="${PH}" fill="url(#dusk)"/>
+  <circle cx="${X1 + 380}" cy="${PY + 90}" r="70" fill="#ffd9a0" opacity="0.6" filter="url(#soft)"/>
+  ${ghost(X1 + 90, PY + 590, 5.6, 1)}
+  ${fig(X1 + 250, PY + 580, 5.2, front({ arms:'pocket', hunch:1, pigeon:true }))}
+  ${ghost(X1 + 430, PY + 640, 6.4, -1)}
+  <rect x="${X1}" y="${PY}" width="${PW}" height="${PH}" fill="#1a0c04" opacity="0.22"/>
+</g>`;
+
+// 2 — the screen: a warm, dim room at night (candles, fairy lights, window bokeh);
+//     the phone is the brightest thing near her face
+const bokeh = (x0, y0, w, h, n, seed) => { let r = seed, o = '';
+  for (let i = 0; i < n; i++) { r = (r * 9301 + 49297) % 233280; const u = r / 233280; r = (r * 9301 + 49297) % 233280; const v = r / 233280;
+    r = (r * 9301 + 49297) % 233280; const z = r / 233280;
+    o += `<circle cx="${x0 + u * w}" cy="${y0 + v * h}" r="${5 + z * 9}" fill="${z > 0.5 ? '#ffcf7a' : '#ffa94d'}" opacity="${0.35 + z * 0.4}"/>`; }
+  return o; };
+const candle = (x, y, h) => `<rect x="${x - 13}" y="${y - h}" width="26" height="${h}" rx="4" fill="#f6dcb0" stroke="#2a2321" stroke-width="2.4"/>
+  <circle cx="${x}" cy="${y - h - 10}" r="26" fill="#ffb347" opacity="0.35" filter="url(#soft)"/>
+  <path d="M${x} ${y - h - 20} q7 10 0 15 q-7 -5 0 -15Z" fill="#ffd27a" stroke="#2a2321" stroke-width="1.6"/>`;
+out += panel(X2, PY, PW, PH, true);
+out += `<g clip-path="url(#c2)">
+  <rect x="${X2}" y="${PY}" width="${PW}" height="${PH}" fill="url(#roomwarm)"/>
+  <rect x="${X2 + 40}" y="${PY + 50}" width="210" height="270" fill="#1b1f2c" stroke="#2a2321" stroke-width="4"/>
+  <g filter="url(#soft2)">${bokeh(X2 + 50, PY + 70, 190, 220, 26, 7)}</g>
+  <path d="M${X2 + 145} ${PY + 50} V${PY + 320} M${X2 + 40} ${PY + 185} H${X2 + 250}" stroke="#3a2a20" stroke-width="6"/>
+  <rect x="${X2 + 14}" y="${PY + 30}" width="44" height="320" fill="#c98a45" opacity="0.85"/>
+  <rect x="${X2 + 238}" y="${PY + 30}" width="40" height="320" fill="#d99a52" opacity="0.85"/>
+  <path d="M${X2 + 280} ${PY + 40} Q${X2 + 340} ${PY + 80} ${X2 + 400} ${PY + 50} Q${X2 + 450} ${PY + 30} ${X2 + 500} ${PY + 70}" stroke="#5a3a22" stroke-width="2" fill="none"/>
+  ${[0,1,2,3,4,5,6,7,8,9].map(i => { const t = i / 9, x = X2 + 280 + t * 220, y = PY + 40 + Math.sin(t * Math.PI * 2) * -14 + t * 20;
+    return `<circle cx="${x}" cy="${y + 4}" r="14" fill="#ffd98a" opacity="0.4" filter="url(#soft)"/><circle cx="${x}" cy="${y + 4}" r="4.5" fill="#fff3c9"/>`; }).join('')}
+  <rect x="${X2 + 390}" y="${PY + 300}" width="110" height="20" fill="#5a3a24" stroke="#2a2321" stroke-width="3"/>
+  ${candle(X2 + 420, PY + 300, 46)}${candle(X2 + 462, PY + 300, 30)}
+  <rect x="${X2}" y="${PY + 420}" width="${PW}" height="200" fill="#5e4438"/>
+  <path d="M${X2} ${PY + 420} Q${X2 + 250} ${PY + 410} ${X2 + PW} ${PY + 424}" stroke="#2a2321" stroke-width="3" fill="none"/>
+  ${[0,1,2,3,4,5,6,7,8,9,10,11].map(i => `<path d="M${X2 + i * 44} ${PY + 440} q22 30 6 70 q-10 40 14 90" stroke="#7a5a4a" stroke-width="5" fill="none" opacity="0.7"/>`).join('')}
+  <rect x="${X2 + 18}" y="${PY + 380}" width="150" height="50" rx="22" fill="#e8d6bd" stroke="#2a2321" stroke-width="3"/>
+  <g transform="translate(${X2 + 500} ${PY + 420}) scale(4.6) rotate(-90)">${side({ pose:'lie', eyes:'glint', mouth:'smile' })}</g>
+  <rect x="${X2}" y="${PY}" width="${PW}" height="${PH}" fill="url(#glow)"/>
+  <rect x="${X2}" y="${PY}" width="${PW}" height="${PH}" fill="#1a0c04" opacity="0.2"/>
+</g>`;
+
+// 3 — the daydream: golden hour pouring through a big window; she finally moves
+out += panel(X3, PY, PW, PH, true);
+out += `<g clip-path="url(#c3)">
+  <rect x="${X3}" y="${PY}" width="${PW}" height="${PH}" fill="#4a240f"/>
+  <rect x="${X3 + 50}" y="${PY + 30}" width="400" height="420" fill="url(#sun)"/>
+  <g fill="#7a3414" opacity="0.55">
+    <path d="M${X3 + 300} ${PY + 450} L${X3 + 312} ${PY + 250} L${X3 + 326} ${PY + 250} L${X3 + 340} ${PY + 450}Z"/>
+    ${[[250,170,70],[330,130,80],[400,190,60],[300,220,65],[370,240,55],[220,230,45]].map(([x,y,r]) => `<circle cx="${X3 + x}" cy="${PY + y}" r="${r}"/>`).join('')}
+  </g>
+  ${[60,90,120,150,330,360,395,420].map((x, i) => `<path d="M${X3 + x} ${PY + 450} q${i % 2 ? 6 : -6} -40 ${i % 2 ? -4 : 4} -${50 + (i * 13) % 40}" stroke="#8a3a16" stroke-width="3" fill="none" opacity="0.6"/><circle cx="${X3 + x + (i % 2 ? -4 : 4)}" cy="${PY + 400 - (i * 13) % 40}" r="5" fill="#8a3a16" opacity="0.6"/>`).join('')}
+  <rect x="${X3 + 40}" y="${PY + 446}" width="420" height="14" fill="#c8763a" stroke="#2a2321" stroke-width="3"/>
+  <rect x="${X3}" y="${PY + 20}" width="70" height="440" fill="#e39a4a" opacity="0.9"/>
+  <rect x="${X3 + 430}" y="${PY + 20}" width="70" height="440" fill="#e39a4a" opacity="0.9"/>
+  <rect x="${X3}" y="${PY + 460}" width="${PW}" height="160" fill="#a8582a"/>
+  ${[0,1,2,3,4].map(i => `<path d="M${X3} ${PY + 490 + i * 30} H${X3 + PW}" stroke="#7e3f1c" stroke-width="2"/>`).join('')}
+  <ellipse cx="${X3 + 250}" cy="${PY + 565}" rx="190" ry="32" fill="#5c2c18" stroke="#2a2321" stroke-width="3"/>
+  <path d="M${X3 + 120} ${PY + 30} L${X3 + 380} ${PY + 30} L${X3 + 470} ${PY + 600} L${X3 + 40} ${PY + 600}Z" fill="#fff1c9" opacity="0.13"/>
+  ${[[150,200],[380,160],[110,330],[420,300],[200,120],[330,380],[260,90]].map(([x,y]) => `<circle cx="${X3 + x}" cy="${PY + y}" r="2.6" fill="#fff6d8" opacity="0.9"/>`).join('')}
+  ${fig(X3 + 250, PY + 560, 5.0, front({ arms:'spread', toes:true, tilt:9, eyes:'closed', mouth:'soft', blush:1.25, flare:2 }))}
+  <rect x="${X3}" y="${PY}" width="${PW}" height="${PH}" fill="#ff9a3c" opacity="0.1"/>
+  ${plane(X3 + 380, PY + 110, 6, -18)}
+  <rect x="${X3}" y="${PY}" width="${PW}" height="${PH}" fill="url(#spot)"/>
+  <rect x="${X3}" y="${PY}" width="${PW}" height="${PH}" fill="#1a0c04" opacity="0.28"/>
+</g>`;
+
+[[X1, '1 · unseen', 'shoulders up, hands hidden, eyes behind bangs'],
+ [X2, '2 · the screen', 'the only light, the only one who sees her'],
+ [X3, '3 · the daydream', 'she flies to him, then fades away']].forEach(([x, a, b]) => {
+  out += T(x + 12, PY + PH + 46, a, 38) + T(x + 12, PY + PH + 82, b, 30, 'fill="#4a4340"'); });
+
+// expressions
+const EY = 1090, ex = [900, 1160, 1420, 1680];
+const exprs = [
+  [{ bangs:'down', eyes:'hidden', mouth:'small' }, 'hidden'],
+  [{ bangs:'swept', eyes:'glint', mouth:'smile', blush:1.2 }, 'at the screen'],
+  [{ bangs:'swept', eyes:'open', mouth:'press', look:0.5, sweat:true }, 'typing… deleting'],
+  [{ bangs:'swept', eyes:'closed', mouth:'soft', blush:1.4 }, 'dreaming'],
+];
+exprs.forEach(([o, label], i) => {
+  out += fig(ex[i], EY, 11, `<g transform="translate(0 86)">${headFront(o)}</g>`);
+  out += T(ex[i] - 70, EY + 150, label, 36);
+});
+
+// palette and notes
+const sw = [['hair', C.hair], ['hoodie', C.hood], ['hood shade', C.hoodSh], ['skirt', C.skirt], ['ankle socks', C.sock], ['skin', C.skin], ['screen glow', C.teal], ['paper plane', C.red]];
+sw.forEach(([n, c], i) => {
+  const x = 1890 + (i % 2) * 255, y = 880 + Math.floor(i / 2) * 64;
+  out += `<rect x="${x}" y="${y}" width="44" height="44" rx="8" fill="${c}" stroke="#2a2321" stroke-width="2"/>` + T(x + 54, y + 20, n, 28) + T(x + 54, y + 42, c, 22, 'fill="#6b6460"');
+});
+const notes = [
+  'Same build and face as the Day 88 kids:',
+  'dot eyes, pink blush, clean dark outline.',
+  'Bangs hide her eyes in public. Her eyes',
+  'only show when she looks at the screen.',
+  'The white earphone wire always runs',
+  'to her pocket: her line to "you".',
+  'Red paper plane = the flight she dreams of.',
+];
+notes.forEach((t, i) => out += T(1890, 1172 + i * 33, t, 30, 'fill="#4a4340"'));
+
+out += T(60, 1150, 'Baby-pink oversized hoodie, black pleated skirt,', 32, 'fill="#4a4340"');
+out += T(60, 1188, 'bare legs, white ankle socks, white sneakers, small hoop earrings.', 32, 'fill="#4a4340"');
+out += T(60, 1240, '"You" is never drawn: only a blurred profile picture,', 32, 'fill="#4a4340"');
+out += T(60, 1278, 'a username and a voice-note waveform.', 32, 'fill="#4a4340"');
+
+svg.innerHTML = out;
+</script>
+</body></html>

@@ -18,11 +18,15 @@ An [Agent Skill](https://agentskills.io) for Claude Code and compatible agents t
 
 ## The characters
 
-Each character has its own folder in [`assets/characters/`](assets/characters), holding a labelled sheet, six transparent pose PNGs and a README with the palette and design notes:
+Each character has its own folder in [`assets/characters/`](assets/characters), with a sheet, transparent PNGs and a README that covers the palette and design notes. The girl and the boy are animated in the kit (six poses each):
 
 | [The girl](assets/characters/girl) | [The boy](assets/characters/boy) |
 |---|---|
 | <img src="assets/characters/girl/sheet.png" width="300"> | <img src="assets/characters/boy/sheet.png" width="300"> |
+
+[**Hana (하나), 17**](assets/characters/hana) is a third character in the same style: a girl no one notices, in a baby-pink hoodie with bangs that hide her eyes. She has a full sheet, a turnaround, three mood scenes and four expressions. She is designed but not yet animated in the kit.
+
+<img src="assets/characters/hana/sheet.png" width="600">
 
 ## Two examples
 
