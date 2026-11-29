@@ -1,0 +1,10 @@
+# per-project render output (the kit is copied into a project folder before use)
+kit/dist/
+kit/frames/
+kit/stills/
+kit/qa*/
+kit/timeline.json
+kit/src/timeline.ts
+kit/*.wav
+kit/*.mp4
+.DS_Store
