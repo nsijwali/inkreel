@@ -44,7 +44,7 @@
     margin: 0; background: var(--paper); color: var(--ink);
     font: 400 1rem/1.6 var(--text);
   }
-  img, video { display: block; max-width: 100%; }
+  img, video { display: block; max-width: 100%; height: auto; }
   a { color: var(--accent); text-underline-offset: 0.18em; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
   h1, h2, h3 { font-family: var(--hand); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0; }
@@ -104,7 +104,7 @@
   .examples { padding: 6rem 0; }
   .examples h2 { max-width: 40rem; }
   .examples > .wrap > p { margin-top: 1rem; max-width: 40rem; color: var(--ink-muted); }
-  .films { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .films { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
   .film video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface); }
   .film h3 { margin-top: 1rem; font-size: 2rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
   .film h3 span { font: 400 0.875rem/1 var(--text); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
@@ -165,8 +165,7 @@
     .hero-media { grid-column: 8 / span 5; }
     .story .wrap, .install .wrap { grid-template-columns: minmax(0, 1fr); }
     .story-text, .install-head, .story-code, .steps, .alt, .req { grid-column: 1; }
-    .films { gap: 1.25rem; }
-    .film h3 { font-size: 1.75rem; flex-direction: column; gap: 0.25rem; }
+    .films { grid-template-columns: repeat(2, 1fr); gap: 3rem 1.5rem; }
   }
   /* phone */
   @media (max-width: 40rem) {
@@ -220,7 +219,7 @@
         <div class="phone">
           <video src="media/day88-preview.mp4" poster="media/day88-poster.jpg" muted loop playsinline controls preload="metadata" data-autoplay aria-label="Day 88, an 80-second silent story made with inkreel"></video>
         </div>
-        <p class="caption">Day 88, 80 s, 12 scenes. Silent preview.</p>
+        <p class="caption">Day 88, 80 s, 12 scenes. Unmute for sound.</p>
       </div>
     </div>
   </section>
@@ -255,23 +254,29 @@ text(<span class="s">"c"</span>, <span class="s">"Every day after."</span>, 96, 
 
   <section class="examples" id="examples" aria-labelledby="examples-title">
     <div class="wrap">
-      <h2 id="examples-title">Three films made with the kit</h2>
-      <p>Each one ships in the repo with its source, so you can render it yourself or copy it as a starting point. Previews are silent and 540p.</p>
+      <h2 id="examples-title">Four films made with the kit</h2>
+      <p>Each one ships in the repo with its source, so you can render it yourself or copy it as a starting point. Day 88, Hana and Sakura park play with their original sound; the Rain Check preview is silent.</p>
       <ul class="films">
         <li class="film">
-          <video src="media/day88-preview.mp4" poster="media/day88-poster.jpg" controls muted playsinline preload="none" aria-label="Day 88 preview"></video>
+          <video src="media/day88-preview.mp4" poster="media/day88-poster.jpg" controls playsinline preload="none" aria-label="Day 88 preview"></video>
           <h3>Day 88 <span>80 s</span></h3>
           <p>For 47 days he watched her. On day 88 she left a note that said “I know. :)”</p>
           <a href="https://github.com/nsijwali/inkreel/blob/main/kit/examples/day88_story.py">Open the story file</a>
         </li>
         <li class="film">
-          <video src="media/rain-check-preview.mp4" poster="media/rain-check-poster.jpg" controls muted playsinline preload="none" aria-label="Rain Check preview"></video>
+          <video src="media/rain-check-preview.mp4" poster="media/rain-check-poster.jpg" controls playsinline preload="none" aria-label="Rain Check preview"></video>
           <h3>Rain Check <span>22 s</span></h3>
           <p>A note asks “Walk me home?”, and he does. Four scenes in about 20 lines of story.</p>
           <a href="https://github.com/nsijwali/inkreel/blob/main/kit/examples/rain_check_story.py">Open the story file</a>
         </li>
         <li class="film">
-          <video src="media/sakura-park-preview.mp4" poster="media/sakura-park-poster.jpg" controls muted playsinline preload="none" aria-label="Sakura park preview"></video>
+          <video src="media/hana-preview.mp4" poster="media/hana-poster.jpg" controls playsinline preload="none" aria-label="Hana preview"></video>
+          <h3>Hana <span>67 s</span></h3>
+          <p>A girl no one notices types messages to someone she only knows online, deletes every one, and daydreams of flying to his city. Each word lands on its sung beat.</p>
+          <a href="https://github.com/nsijwali/inkreel/blob/main/kit/examples/hana_story.py">Open the story file</a>
+        </li>
+        <li class="film">
+          <video src="media/sakura-park-preview.mp4" poster="media/sakura-park-poster.jpg" controls playsinline preload="none" aria-label="Sakura park preview"></video>
           <h3>Sakura park <span>24 s</span></h3>
           <p>A boy reads to his shiba under a cherry tree as the afternoon turns to golden hour. No words, ink on paper.</p>
           <a href="https://github.com/nsijwali/inkreel/tree/main/kit/examples/sakura-park">Open the scene folder</a>
@@ -287,7 +292,7 @@ text(<span class="s">"c"</span>, <span class="s">"Every day after."</span>, 96, 
         <dt>Characters</dt>
         <dd>A story couple drawn live in code who sit, walk, run, smile and laugh; Hana, with hands that hold and type on a phone; and a boy and his shiba for the park scene. Each has a sheet and transparent PNGs of every pose.</dd>
         <dt>Scenes</dt>
-        <dd>14 scenes set in a Korean school and neighbourhood in autumn, from a locker corridor to a ginkgo street, plus a cherry-tree park with a pagoda, a red bridge and stone lanterns.</dd>
+        <dd>14 scenes set in a Korean school and neighbourhood in autumn, from a locker corridor to a ginkgo street; eleven scenes of Hana’s own; and a cherry-tree park with a pagoda, a red bridge and stone lanterns.</dd>
         <dt>Text</dt>
         <dd>Captions, notes and signs in one handwriting font, Nanum Pen Script, sitting on the drawing with no boxes behind them. Notes look like pencil sketches with tape and push-pins.</dd>
         <dt>Sound</dt>
