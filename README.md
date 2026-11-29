@@ -6,7 +6,7 @@ You or your agent write the story as a few lines of Python. The kit draws the sc
 
 <img src="assets/preview.png" alt="Six frames from the example story 'Day 88': lockers in a school corridor, a note reading 'I know. :)', a taped note in a textbook, the girl by a ginkgo-filled window, the two walking to school, and the back view holding hands under the words 'Day 1.'" width="900">
 
-<sub>Frames from the example story "Day 88" (<a href="assets/day88-preview.mp4">silent preview</a>).</sub>
+<sub>Frames from the example story "Day 88" (<a href="assets/day88-preview.mp4">watch with sound</a>).</sub>
 
 ## Quick start
 
@@ -72,14 +72,14 @@ text("c", "Every day after.", 96, extra=1.6)
 |---|---|---|
 | Day 88 (80 s) | For 47 days he watched her. On day 88 she left a note that said "I know. :)", and the film ends with the two of them walking to school holding hands. It uses 12 scenes. | [preview](assets/day88-preview.mp4), [story file](kit/examples/day88_story.py), [script](kit/examples/day88_script.md) |
 | Rain Check (22 s) | A note asks "Walk me home?", and he does. Four scenes in about 20 lines of story. | [preview](assets/rain-check-preview.mp4), [story file](kit/examples/rain_check_story.py) |
-| Hana (66.5 s) | A lyric-style story: a girl no one notices types messages to someone she only knows online, deletes every one, and daydreams of flying to his city. Each word appears at its sung time (placeholder words here; time your own song with Whisper). It uses 15 shots across 11 scenes. | [story file](kit/examples/hana_story.py), [character](assets/characters/hana) |
+| Hana (66.5 s) | A lyric-style story: a girl no one notices types messages to someone she only knows online, deletes every one, and daydreams of flying to his city. Each word appears at its sung time (the preview is the original film; the story file ships placeholder words, so time your own song with Whisper). It uses 15 shots across 11 scenes. | [preview](assets/hana-preview.mp4), [story file](kit/examples/hana_story.py), [character](assets/characters/hana) |
 | Sakura park (24 s) | A boy reads a picture book to his shiba under a cherry tree in a Japanese park while the afternoon turns to golden hour. There are no words; it's an ink-on-paper mood piece with its own render script. | [preview](assets/sakura-park-preview.mp4), [folder](kit/examples/sakura-park) |
 
 <img src="assets/rain-check-preview.png" alt="Four frames from Rain Check: the classroom, the note 'Walk me home?', the street walk, and the back shot under 'Every day after.'" width="600">
 
 <img src="assets/sakura-park-preview.png" alt="Five frames from the sakura park scene: a boy in a yellow cap reads to his shiba under a cherry tree, from afternoon into golden hour" width="750">
 
-All three previews are silent and 540p.
+Day 88, Hana and Sakura park previews are the original films with sound, at 720p. The Rain Check preview is silent and 540p.
 
 ## Characters
 
