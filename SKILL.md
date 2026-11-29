@@ -39,7 +39,7 @@ Run `scripts/check_setup.sh` to see what's missing.
    ```bash
    ./render.sh story.py still 2 9 15 …
    ```
-   Take one still per scene and look at each one. Zoom in on every pose (hands, elbows) and on the text. Fix problems before the full render.
+   Take one still per scene and look at each one. Zoom in on every pose (hands, elbows) and on the text. For hands, run the checks in `docs/hands.md`. Fix problems before the full render.
 6. **Full render.**
    ```bash
    MUSIC=/path/track.mp3 ./render.sh story.py my-story
@@ -79,6 +79,19 @@ sfx.append({"at": 9.0, "file": "sfx/slide.wav", "gain": 0.4})   # or a sound fil
 - Scenes take their note and page text **from the story**, so nothing story-specific lives in the scene code.
 - **The read-time rule is built in:** each line holds max(1.5, 1.0 + 0.3 × words) seconds once complete. Don't shorten holds to hit a length. Cut lines instead: one idea per screen, and reveals alone on their own screen. 60–80 s is a good length.
 
+**Lyric videos (lines timed to a song).** Use absolute times instead of the read-time clock. See `kit/examples/hana_story.py`.
+
+```python
+lyric("L1", "the line as sung", [2.62, 2.98, 3.34, 4.40], to=11.05, hook=True)   # each word appears at its sung time
+typed("T1", "what she types", 23.0, 25.4, 25.4, 25.9)    # typed into the phone, then deleted (never a caption)
+chat("m1", "you home?", 11.3)                              # an incoming chat bubble; kind="status" for a status line
+MUSIC_PREFADED = True                                      # the music excerpt carries its own fades
+```
+
+- **Word times:** get them from Whisper word timestamps on the song (check them against the captions), and pass a song excerpt as `MUSIC`.
+- **Lyric lines:** they are exempt from the read-time warnings, and each one clears before the next line's first word.
+- **The hook check:** mark the opening line `hook=True`; it then counts for the hook check from its first word. Without it, the check fails.
+
 ## Scene catalogue (`src/scenes.ts`): builder name → beats it uses
 
 | builder | what it shows | beats |
@@ -97,6 +110,22 @@ sfx.append({"at": 9.0, "file": "sfx/slide.wav", "gain": 0.4})   # or a sound fil
 | `back` | from behind, holding hands, walking up a ginkgo avenue to the school gate | `go` |
 | `tally` | notebook of tally marks counted group by group | `count`, `counted` |
 | `black` | black ending; a fresh page slides in | `page` |
+
+**Hana's scenes** (`src/hana_scenes.ts`, warm, dim light; she is drawn by `src/hana.ts`, her hands by `src/hands.ts`). They take their chat and typed text from the story:
+
+| builder | what it shows | beats |
+|---|---|---|
+| `hana_crowd` | a dusk crosswalk, faceless people walking past; she stands still, hunched, eyes hidden | `brush` (a shoulder brushes her) |
+| `hana_phone` | her hand holding the phone; a chat bubble arrives, her thumb lifts and hovers | `pop`, `hover` |
+| `hana_typing` | the phone with a keyboard: the `typed()` text is typed key by key by her thumb, then deleted | none (driven by `typed()`) |
+| `hana_room` | a candlelit night room, fairy lights, window bokeh; she lies on the bed with the phone above her face. With the scene id `room2`, she lowers the phone to her chest | `eyes`, `sigh`; `lower` (`room2`) |
+| `hana_face` | her face close up, lit by the phone; scene id `face2` gives a tiny hopeful smile | none |
+| `hana_golden` | a golden-hour window with a tree silhouette; she rises onto her toes, opens her arms, and the paper plane slips off | `rise`, `open`, `plane` |
+| `hana_sill` | the paper plane glides out of the window | none |
+| `hana_clouds` | the plane over sunset clouds | none |
+| `hana_city` | a dusk city street with parallax; she walks in profile toward a figure of light | `speed` (she hurries and smiles) |
+| `hana_hug` | she hugs the figure of light, then dissolves into gold dust; the plane drops | `dissolve`, `drop` |
+| `hana_end` | the empty room: the phone on the blanket with a new message and "you · offline"; a small closing title (`END` text) | none |
 
 To reuse a look twice, give the scenes distinct ids and the same `builder=`.
 
@@ -120,11 +149,18 @@ Signs, names and the board date are set in the builders: change them per story.
   - Her: long wavy dark hair, red bow headband, yellow knit cardigan over a white turtleneck, pale-blue plaid skirt, ribbed white knee socks, white sneakers.
   - Him: side-swept hair, an open periwinkle plaid shirt over a white tee, white trousers, white sneakers.
 - **Elbows always fold down and back.** Use `elbow()`, never a fixed IK bend. In back views, a reaching arm is a gentle near-straight curve.
+- **Hana** (`src/hana.ts`): front, side, lying and walking poses, with face options (`eyes`, `mouth`, `bangs`) and her `leg()` taper. Her baby-pink hoodie, bob with bangs, bare legs and paper-plane strap come from her sheet.
+- **Hands** (`src/hands.ts`, read `docs/hands.md`):
+  - 4 fingers and 1 thumb, built from rigid bones joined at hinges.
+  - The thumb is solved by IK and its tip joint only bends toward the palm (0–50°). Nothing stretches: a far reach slides the whole hand.
+  - Each digit is one silhouette, so joints show as creases, never stacked outlines.
+  - Nails are small, pink and oval.
+  - For a phone held in one hand, the fingers wrap the edge opposite the thumb.
 
 **Asset images:** every character has a folder in `assets/characters/` with a sheet, transparent PNGs and a README:
 - `girl/`, `boy/`: the story couple. Regenerate them with `scripts/make_character_assets.sh`.
 - `sakura-boy/`, `shiba/`: the ambient park pair, drawn by `kit/examples/sakura-park/src/kid.ts` and `dog.ts`. Regenerate them with `./render.sh sheets` in that folder.
-- `hana/`: designed only (sheet, turnaround, moods, faces). Rig her like `createSitter()` before you use her in a scene.
+- `hana/`: sheet, turnaround, moods, faces, the phone-grip hands and a strip of her scenes. She is rigged in `src/hana.ts`, and her scenes are listed above.
 
 When you add a character, give it its own folder in the same layout.
 
@@ -152,16 +188,17 @@ When you add a character, give it its own folder in the same layout.
 
 - `docs/method.md`: the phases, the gates and the determinism rules.
 - `docs/characters.md`: how the characters are built, and recipes for new creatures.
+- `docs/hands.md`: hands that read as human: anatomy, the one-hand phone grip, thumb IK with joint limits, one-silhouette digits, nails, movement and checks.
 - `docs/emotions.md`: how feelings carry without a voice.
 - `docs/narration.md`, `docs/music-and-references.md`.
 
-The examples are `kit/examples/day88_story.py` (80 s, the full arc), `kit/examples/rain_check_story.py` (22 s, a minimal four-scene story) and `kit/examples/sakura-park/` (24 s, a wordless ink scene with its own render script).
+The examples are `kit/examples/day88_story.py` (80 s, the full arc), `kit/examples/rain_check_story.py` (22 s, a minimal four-scene story), `kit/examples/hana_story.py` (66.5 s, a lyric-style story with Hana, her phone hands and sung-line timing) and `kit/examples/sakura-park/` (24 s, a wordless ink scene with its own render script).
 
 ## Files
 
 `kit/`:
 - **Story and build:** `plan.py` (story → timeline, read-time rules), `examples/` (the "Day 88" story and its script), `render.sh`, `build.mjs`, `capture.ts`.
-- **Page and drawing:** `index.html` (caption CSS), `src/main.ts` (captions, scene switching), `src/scenes.ts`, `src/figure.ts`, `src/korea.ts`, `lib/` (pen, limbs, gait, springs).
+- **Page and drawing:** `index.html` (caption CSS), `src/main.ts` (captions, scene switching), `src/scenes.ts`, `src/figure.ts`, `src/korea.ts`, `src/hana.ts` + `src/hana_scenes.ts` (Hana and her scenes), `src/hands.ts` (human hands), `lib/` (pen, limbs, gait, springs).
 - **Sound, cover, font and checks:** `sound.py`, `cover.html`, `fonts/`, `tools/` (`check_timeline.py`, `qa_video.py`).
 
 Third-party licences are in `licenses/`.

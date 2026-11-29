@@ -35,4 +35,28 @@ She uses the same webtoon language as [the girl](../girl) and [the boy](../boy):
 - `sheet.html`: its source. The sheet is drawn as SVG by a small script; open it in Chrome to regenerate the PNG. It uses the bundled pen font from `kit/fonts/`.
 - `front.png`, `side.png` and the four `face-*.png` files have transparent backgrounds. The three `scene-*.png` panels include their backgrounds.
 
-**Status:** Hana exists as a designed sheet; she is not yet rigged as an animated character in the kit. To animate her, follow [docs/characters.md](../../../docs/characters.md). Build her the same way as `createSitter()` in `kit/src/figure.ts`, using the shapes and colours above, then add her poses as scene builders.
+## In motion (rigged)
+
+Hana is animated in the kit. `kit/src/hana.ts` draws her front, side, lying and walking poses, `kit/src/hana_scenes.ts` has eleven scenes for her (`hana_crowd` … `hana_end`, listed in SKILL.md), and `kit/examples/hana_story.py` runs them all as a 66.5 s lyric-style story.
+
+<img src="scenes-strip.png" alt="Six frames: Hana at a dusk crosswalk, lying on her bed with the phone, her face close up, arms open in a golden window, walking through a dusk city toward a figure of light, and hugging it" width="900">
+
+## Hands
+
+Her right hand holds the phone in a one-hand grip, as in real phone-holding references:
+
+- The wrist comes in from the lower right in her pink sleeve, and the heel of the palm shows below the phone.
+- **Four fingers** wrap the left edge, index highest. Each shows its bent knuckle beside the phone, and the fingertip ends on the frame with a small pink nail, never over the screen.
+- **The thumb** types: rigid bones that bend only at the MCP and IP hinges, toward the palm (IP 0–50°). It is solved by IK from the key it presses, and the whole hand slides toward far keys instead of the thumb stretching.
+- Each digit is drawn as one silhouette, so joints read as creases.
+
+The full method is in [docs/hands.md](../../../docs/hands.md), and the code is `kit/src/hands.ts`.
+
+<img src="hand-grip.png" alt="The grip at rest" width="220"> <img src="hand-typing.png" alt="The thumb typing" width="220"> <img src="hand-reach.png" alt="The thumb reaching the send button" width="220">
+
+| Image | Shows |
+|---|---|
+| `hand-grip.png` | the one-hand grip, with the thumb hovering over a message |
+| `hand-typing.png` | the thumb on a key, bent at its tip joint |
+| `hand-reach.png` | the thumb reaching up to Send; the hand slides up with it |
+| `scenes-strip.png` | six frames from `hana_story.py` |

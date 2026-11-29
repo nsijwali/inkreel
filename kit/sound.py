@@ -107,7 +107,26 @@ def tear():
     return norm(noise(d, 800, 7000) * (0.4 + crackle) * np.interp(t, [0, 0.1, 0.7, d], [0, 1, 0.8, 0]))
 
 
-GEN = {"creak": (creak, 0.16), "paper_tap": (paper_tap, 0.2), "unfold": (lambda: rustle(1.0), 0.16),
+def buzz():
+    """a phone vibrating on a soft surface: two short low pulses (about 170 Hz, with a little body noise)"""
+    out = np.zeros(int(0.5 * SR))
+    for a in (0.0, 0.2):
+        n = int(0.13 * SR)
+        t = np.arange(n) / SR
+        pulse = (np.sin(2 * np.pi * 170 * t) + 0.5 * np.sin(2 * np.pi * 340 * t) + 0.6 * band(rng.standard_normal(n), 120, 900)) * np.sin(np.pi * t / 0.13) ** 0.8
+        out[int(a * SR):int(a * SR) + n] += pulse
+    return norm(out)
+
+
+def tap():
+    """a soft key tap on glass: a short thud with a little click on top"""
+    t = tt(0.05)
+    thud = np.sin(2 * np.pi * 210 * t) * np.exp(-t * 90)
+    click = band(rng.standard_normal(len(t)), 1800, 5200) * np.exp(-t * 260)
+    return norm(0.8 * thud + 0.35 * click)
+
+
+GEN = {"buzz": (buzz, 0.2), "tap": (tap, 0.1), "creak": (creak, 0.16), "paper_tap": (paper_tap, 0.2), "unfold": (lambda: rustle(1.0), 0.16),
        "pen": (lambda: scratch(0.8), 0.07), "page": (page, 0.16), "tick": (tick, 0.1), "chair": (chair, 0.15),
        "pencil": (lambda: scratch(0.5, 1800, 7000), 0.07), "door": (door, 0.16), "tear": (tear, 0.2)}
 
@@ -119,8 +138,10 @@ if sys.argv[1]:
     src = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)[:N]
     m[: len(src)] = src
 t = np.arange(N) / SR
-g = np.clip(t / 1.0, 0, 1) ** 2
-g *= np.clip((DUR - t) / 3.5, 0, 1) ** 1.5          # a gentle tail under "Day 1."
+g = np.ones(N)
+if not tl["meta"].get("music_prefaded"):
+    g = np.clip(t / 1.0, 0, 1) ** 2
+    g *= np.clip((DUR - t) / 3.5, 0, 1) ** 1.5      # a gentle tail under "Day 1." (a prefaded excerpt carries its own fades)
 for d in tl["dips"]:                                 # pulled down for a breath, not silent
     a, b, k = d["from"], d["to"], d["gain"]
     dip = 1 - (1 - k) * np.clip((t - a) / 0.25, 0, 1) * np.clip((b - t) / 0.4, 0, 1)
@@ -150,8 +171,9 @@ if tl.get("voice"):
 
 # ---------------------------------------------------------------- cues + a little hallway air at the open
 fx = np.zeros((N, 2))
-air = noise(3.2, 80, 900) * env(int(3.2 * SR), 0.3, 1.2)
-fx[: len(air)] += np.stack([air, air * 0.9], 1) * 0.02
+if not tl["meta"].get("music_prefaded"):
+    air = noise(3.2, 80, 900) * env(int(3.2 * SR), 0.3, 1.2)
+    fx[: len(air)] += np.stack([air, air * 0.9], 1) * 0.02
 def load_file(path):
     """A recorded or library sound (any format ffmpeg reads), as mono at SR."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],

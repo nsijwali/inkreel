@@ -455,6 +455,11 @@ def load_timeline(path):
     texts = []
     for x in entries(tl.get("texts")):
         role = x.get("role")
+        if role == "lyric" and x.get("hook") and is_num(x.get("arrive")):
+            # a sung line marked hook is measured at hook_t (default: 0.3 s after its first word), with its own box
+            texts.append({"text": str(x.get("text", x.get("id", "?"))), "role": "hook", "from": float(x.get("hook_t", x["arrive"] + 0.3)) - 0.1,
+                          "box": x.get("box"), "px": x.get("px") if is_num(x.get("px")) else None})
+            continue
         if isinstance(role, str) and role in TEXT_FLOORS:
             t = float(x["from"]) if is_num(x.get("from")) else named.get(str(x.get("in")))
             texts.append({"text": str(x.get("text", x.get("id", "?"))), "role": role, "from": t,

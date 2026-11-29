@@ -12,6 +12,7 @@ wait(s), text(id, s, px, role, extra, hand, keep, lines, voice), stack([...], ex
 plus lists dips / sfx and optional globals silence, hero_t, cut_t, TITLE, COVER.
 """
 import json
+import math
 import sys
 
 FPS = 30
@@ -77,6 +78,45 @@ def text(tid, s, px=64, role=None, extra=0.0, hand=False, keep=False, lines=None
     return item
 
 
+def lyric(tid, s, words, to, px=100, hook=False, pale=False):
+    """A sung line, timed to the song (absolute seconds; does not move the clock).
+    words = the time each word appears. The line is complete 0.3 s after its last word, then holds until `to`.
+    hook=True lets this line stand in for the hook check (it counts from its first word)."""
+    assert len(words) == len(s.split()), f"{tid}: {len(s.split())} words but {len(words)} times"
+    item = {"id": tid, "text": s, "arrive": words[0], "from": round(words[-1] + 0.3, 3), "to": to, "px": px,
+            "role": "lyric", "wt": list(words)}
+    if hook:
+        item["hook"] = True
+    if pale:
+        item["pale"] = True
+    texts.append(item)
+    return item
+
+
+def typed(tid, s, type_from, type_to, del_from, del_to, slow=False):
+    """A message typed into the phone's box (never a caption). Per-character times are emitted once here:
+    the scene draws from them and the key taps are placed from them."""
+    n = len(s)
+    step = (type_to - type_from) / n
+    ct = [round(type_from + (k + 0.3 * math.sin(k * 12.9898 + 1.0)) * step, 3) for k in range(n)]
+    ct[0] = max(ct[0], type_from)
+    m = n
+    if slow:
+        dt = [round(del_from + k * (del_to - del_from) / m, 3) for k in range(m)]          # one letter at a time
+    else:
+        dt = [round(del_from + (del_to - del_from) * (k / m) ** 1.6, 3) for k in range(m)]  # a held backspace speeds up
+    phone.append({"id": tid, "kind": "typed", "text": s, "type_from": type_from, "type_to": type_to,
+                  "del_from": del_from, "del_to": del_to, "ct": ct, "dt": dt, "slow": slow})
+    sfx.extend({"at": t, "what": "tap"} for t in ct)
+    return phone[-1]
+
+
+def chat(tid, s, at, kind="bubble"):
+    """Text shown inside the phone UI (a received bubble, a status line). Never a caption."""
+    phone.append({"id": tid, "kind": kind, "text": s, "at": at})
+    return phone[-1]
+
+
 def stack(lines, extra=0.0):
     """Lines that belong together: each arrives under the last once that one is mostly read,
     all leave together. Each still holds its own read time."""
@@ -99,6 +139,9 @@ def stack(lines, extra=0.0):
 
 # ------------------------------------------------------------------ run the story
 dips, sfx, VOICE = [], [], []
+phone = []                # phone-UI strings: typed messages and chat bubbles (not captions)
+TERMS = ["note", "day"]
+MUSIC_PREFADED = False    # the music file already carries its own fades (sound.py then adds none)
 silence = hero_t = cut_t = None
 TITLE, COVER = "Untitled", ""
 story = sys.argv[1] if len(sys.argv) > 1 else "story.py"
@@ -117,7 +160,7 @@ for tx in texts:
         tx[k] = r(tx[k])
 
 tl = {
-    "meta": {"w": 1080, "h": 1920, "fps": FPS, "dur": r(end), "clock": "reads", "register": "handmade", "loop": False, "grid": "none"},
+    "meta": {"w": 1080, "h": 1920, "fps": FPS, "dur": r(end), "clock": "reads", "register": "handmade", "loop": False, "grid": "none", "music_prefaded": MUSIC_PREFADED},
     "objects": [{"id": "paper", "role": "constant", "what": "warm paper ground and the ink line"},
                 {"id": "notes", "role": "hero", "what": "her notes in blue ink"}],
     "scenes": scenes,
@@ -128,7 +171,8 @@ tl = {
     "sfx_cues": sfx,
     "voice": VOICE,
     "texts": texts,
-    "terms": ["note", "day"],
+    "terms": TERMS,
+    "phone": phone,
     "title": TITLE,
     "cover": COVER,
 }
