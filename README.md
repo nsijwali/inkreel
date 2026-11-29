@@ -16,6 +16,14 @@ An [Agent Skill](https://agentskills.io) for Claude Code and compatible agents t
 - **Sound.** An optional music bed with breaths before reveals, true silence before the punchline, and quiet generated cues (paper, pen, creaks, ticks). It's mastered to −14 LUFS.
 - **Checks.** A timeline linter, plus a post-render QA report: hook legibility, loudness, the planned silence, and contact sheets.
 
+## The characters
+
+Each character has its own folder in [`assets/characters/`](assets/characters), holding a labelled sheet, six transparent pose PNGs and a README with the palette and design notes:
+
+| [The girl](assets/characters/girl) | [The boy](assets/characters/boy) |
+|---|---|
+| <img src="assets/characters/girl/sheet.png" width="300"> | <img src="assets/characters/boy/sheet.png" width="300"> |
+
 ## Two examples
 
 | Example | Story file | Preview (silent, 540p) |
@@ -87,7 +95,7 @@ text("c", "Every day after.", 96, extra=1.6)
 
 ## Music
 
-No music is bundled, and the preview videos are silent. Pass your own track with `MUSIC=/path/to/track.mp3` and use music you have the rights to. Without it, the video has the quiet sound cues only.
+No music is bundled, and the preview videos are silent. The original Day 88 video used a free, open-source track from [ElevenLabs](https://elevenlabs.io/)' music library (see [docs/music-and-references.md](docs/music-and-references.md)). Pass your own track with `MUSIC=/path/to/track.mp3` and use music you have the rights to. Without it, the video has the quiet sound cues only.
 
 ## Licence
 

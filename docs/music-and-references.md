@@ -10,7 +10,7 @@ MUSIC=/path/to/track.mp3 ./render.sh story.py my-story
 
 - Choose something gentle and mostly instrumental, at least as long as the film. 60–100 s tracks with a soft start work best.
 - The kit fades it in, pulls it down for a breath before reveals (`dips` in the story), cuts it to true silence before the punchline (`silence`), fades it out at the end, and masters the mix to −14 LUFS, ≤ −1 dBTP.
-- **Where the example's music came from:** MUSIC_SOURCE_TBD
+- **Where the example's music came from:** the Day 88 video used "Beyond the Veil of Light", a free, open-source track downloaded from **[ElevenLabs](https://elevenlabs.io/)**' music library. Free music libraries like that one are a good source; check the current terms of each track before you publish. The track itself is not included in this repo.
 
 ## Sound cues
 

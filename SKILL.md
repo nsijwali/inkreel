@@ -115,6 +115,8 @@ Signs, names and the board date are set in the builders: change them per story.
   - Him: side-swept hair, an open periwinkle plaid shirt over a white tee, white trousers, white sneakers.
 - **Elbows always fold down and back.** Use `elbow()`, never a fixed IK bend. In back views, a reaching arm is a gentle near-straight curve.
 
+**Asset images:** `assets/characters/<girl|boy>/` has a sheet, six transparent pose PNGs and a README per character. Regenerate them with `scripts/make_character_assets.sh`.
+
 ## Style rules (keep them; they are what makes it work)
 
 - **Captions:** plain text directly on the drawing, with no cards, boxes, banners or colour effects.

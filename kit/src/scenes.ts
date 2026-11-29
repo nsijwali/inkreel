@@ -842,4 +842,51 @@ const back: Builder = (L, B, start, end) => {
   };
 };
 
-export const BUILDERS: Record<string, Builder> = { locker, note, class: classroom, textbook, library, book: bookScene, door, room, tally, twist, laugh, black, street, back };
+// ---------------------------------------------------------------- character sheets (assets)
+// Six poses per character on a 2x3 grid (cells 540x640). On paper with labels for the sheet,
+// or on keyable green without labels for transparent cutouts.
+const POSES = ['sitting', 'smile', 'laugh', 'walk', 'run', 'back'] as const;
+export const SHEET_CELL = { w: 540, h: 640, top: 0 };
+function sheet(who: 'girl' | 'boy', green: boolean): Builder {
+  return (L) => {
+    paperBg(L, green ? '#00ff00' : PAPERC);
+    const S = 5.0;
+    const walk = gait({ kind: 'walk' });
+    const run = gait({ kind: 'run', thigh: 23, shin: 23, stride: 30, lift: 9, period: 0.64, ankleY: 118.4, heelKick: 3 });
+    const rel = (pz: any) => ({ front: pz.front, feet: pz.feet.map((fo: any) => ({ ankle: [fo.ankle[0] - pz.hip[0], fo.ankle[1] - pz.hip[1]] as Vec, knee: [fo.knee[0] - pz.hip[0], fo.knee[1] - pz.hip[1]] as Vec, pitch: fo.pitch })) });
+    const cells = POSES.map((pose, i) => {
+      const cx = (i % 2) * 540 + 270, cy = Math.floor(i / 2) * 640;
+      if (!green) {
+        const lab = el('text', { x: cx, y: cy + 80, 'font-family': HAND, 'font-size': 56, fill: '#2b2832', 'text-anchor': 'middle' }, L.plain);
+        lab.textContent = pose;
+      }
+      if (pose === 'back') {
+        const r = createRear(L.ink, who);
+        r.g.setAttribute('transform', `translate(${cx} ${cy + 600}) scale(${S})`);
+        return { pose, draw: () => r.draw(0.15, [who === 'girl' ? 11.4 : -11.4, -44], who === 'girl' ? 1 : -1) };
+      }
+      const fig = createSitter(L.ink, who);
+      if (who === 'girl' && (pose === 'walk')) pa(fig.prop, '#9fb4a2', 'M4.6 -27 L12.4 -26 L11.6 -8.4 L3.8 -9.4Z', 0.9);
+      const standing = pose === 'walk' || pose === 'run';
+      return {
+        pose,
+        draw: (t: number, dt: number) => {
+          if (standing) {
+            const g = pose === 'walk' ? walk : run, pz = g.pose(pose === 'walk' ? 0.12 : 0.3);
+            fig.g.setAttribute('transform', `translate(${cx - 20} ${cy + 600 + (pz.hip[1] - 120) * S}) scale(${S})`);
+            const hold = who === 'girl' && pose === 'walk';
+            fig.draw(t, dt, { pitch: -2, lean: pose === 'run' ? 12 : 2, handN: hold ? [10, -17.5] : pose === 'run' ? [12, -16] : [4, -1.5], handF: hold ? [8, -15.5] : pose === 'run' ? [-2, -12] : [-1, -1.5], legs: rel(pz), smile: 0.3 });
+          } else {
+            fig.g.setAttribute('transform', `translate(${cx - 30} ${cy + 600 - SEAT * S}) scale(${S})`);
+            const sm = pose === 'smile' ? 0.6 : pose === 'laugh' ? 1 : 0;
+            fig.draw(t, dt, { pitch: pose === 'laugh' ? -10 : 2, lean: pose === 'laugh' ? -3 : 3, handN: [20, -12], handF: [12, -10], smile: sm, happy: pose === 'laugh' ? 1 : 0, shake: 0 });
+          }
+        },
+      };
+    });
+    return { draw(t, dt) { for (const c of cells) c.draw(t, dt); } };
+  };
+}
+
+export const BUILDERS: Record<string, Builder> = { locker, note, class: classroom, textbook, library, book: bookScene, door, room, tally, twist, laugh, black, street, back,
+  sheet_girl: sheet('girl', false), sheet_boy: sheet('boy', false), cut_girl: sheet('girl', true), cut_boy: sheet('boy', true) };
