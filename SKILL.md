@@ -1,11 +1,16 @@
 ---
-name: webtoon-story-video
-description: Make a silent, text-on-screen illustrated story video (vertical 9:16 Short/Reel/TikTok) in a Korean-webtoon look - a teen couple drawn in clean line art, handwritten pen-font captions with no cards, sketch-style notes and letters, a Korean school and neighbourhood in autumn, an optional music bed with quiet sound cues. Use for any storyline in this style ("silent love story video", "text story short", "webtoon short", "story told only with on-screen text", "make another one like Day 88"). The story is a small Python file; the bundled kit draws, times, renders and checks it locally.
+name: inkreel
+description: Make short illustrated videos (vertical 9:16 Shorts/Reels/TikTok) from hand-drawn line-art characters and scenes, rendered locally and deterministically. Covers silent read-along stories told in handwritten on-screen text (Korean-webtoon teen couple, school scenes, sketch notes, optional narration and music) and wordless ambient scenes in an ink-on-paper style (a boy reading to his shiba in a sakura park). Use for "silent story video", "text story short", "webtoon short", "animated illustration video", "line-art scene", "make another one like Day 88 or the sakura park clip", or when the user wants to reuse these characters, scenes, notes or the pipeline. A story is a small Python file; the bundled kit draws, times, renders and checks it.
 ---
 
-# Webtoon story video
+# inkreel
 
-A kit for **silent, read-along story videos**. The story is told only with short handwritten lines on screen over animated line-art scenes. You write the storyline; the kit supplies the look, two characters, a scene library, the timing rules and a one-command renderer. The output is a 1080×1920 30 fps MP4.
+A kit for short illustrated videos drawn in line art. It has two starting points, and it grows as new characters and scenes are added:
+
+1. **Story videos** (`kit/`). Silent, read-along stories told with short handwritten lines over animated scenes. You write the storyline, and the kit supplies the look, the characters, a scene library, the timing rules and a one-command renderer. Most of this file is about them.
+2. **Ambient scenes** (`kit/examples/sakura-park/`). A wordless 24 s scene in an ink-on-paper style: a boy reading to his shiba under a cherry tree, from afternoon into golden hour. Copy it for mood pieces and loops. Its README explains it.
+
+Both use the same drawing library (`kit/lib`), the same deterministic capture (`kit/capture.ts`) and the same way of building sound. The output is a 1080×1920, 30 fps MP4.
 
 ## Requirements
 
@@ -115,7 +120,12 @@ Signs, names and the board date are set in the builders: change them per story.
   - Him: side-swept hair, an open periwinkle plaid shirt over a white tee, white trousers, white sneakers.
 - **Elbows always fold down and back.** Use `elbow()`, never a fixed IK bend. In back views, a reaching arm is a gentle near-straight curve.
 
-**Asset images:** `assets/characters/<girl|boy>/` has a sheet, six transparent pose PNGs and a README per character. Regenerate them with `scripts/make_character_assets.sh`. `assets/characters/hana/` is a third, designed-only character (sheet, turnaround, moods, faces); rig her like `createSitter()` before using her in a scene.
+**Asset images:** every character has a folder in `assets/characters/` with a sheet, transparent PNGs and a README:
+- `girl/`, `boy/`: the story couple. Regenerate them with `scripts/make_character_assets.sh`.
+- `sakura-boy/`, `shiba/`: the ambient park pair, drawn by `kit/examples/sakura-park/src/kid.ts` and `dog.ts`. Regenerate them with `./render.sh sheets` in that folder.
+- `hana/`: designed only (sheet, turnaround, moods, faces). Rig her like `createSitter()` before you use her in a scene.
+
+When you add a character, give it its own folder in the same layout.
 
 ## Style rules (keep them; they are what makes it work)
 
@@ -144,7 +154,7 @@ Signs, names and the board date are set in the builders: change them per story.
 - `docs/emotions.md`: how feelings carry without a voice.
 - `docs/narration.md`, `docs/music-and-references.md`.
 
-The examples are `kit/examples/day88_story.py` (80 s, the full arc) and `kit/examples/rain_check_story.py` (22 s, a minimal four-scene story).
+The examples are `kit/examples/day88_story.py` (80 s, the full arc), `kit/examples/rain_check_story.py` (22 s, a minimal four-scene story) and `kit/examples/sakura-park/` (24 s, a wordless ink scene with its own render script).
 
 ## Files
 

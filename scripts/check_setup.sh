@@ -1,5 +1,5 @@
 #!/bin/sh
-# Reports what webtoon-story-video needs and whether it is installed. Installs nothing.
+# Reports what inkreel needs and whether it is installed. Installs nothing.
 ok=0
 v=$(node -v 2>/dev/null | sed 's/v//'); maj=${v%%.*}; min=$(echo "$v" | cut -d. -f2)
 if [ -n "$v" ] && { [ "$maj" -gt 22 ] || { [ "$maj" -eq 22 ] && [ "$min" -ge 18 ]; }; }; then echo "ok   node $v"; else echo "MISSING node >= 22.18 (found: ${v:-none})"; ok=1; fi
