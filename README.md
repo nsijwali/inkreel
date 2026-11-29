@@ -10,6 +10,17 @@ You or your agent write the story as a few lines of Python. The kit draws the sc
 
 ## Quick start
 
+In Claude Code, install it as a plugin:
+
+```
+/plugin marketplace add nsijwali/inkreel
+/plugin install inkreel@inkreel
+```
+
+Then ask the agent to run the skill's `scripts/check_setup.sh` to see what's missing.
+
+Or clone it as a plain skill (works with any client that supports Agent Skills):
+
 ```bash
 git clone https://github.com/nsijwali/inkreel ~/.claude/skills/inkreel
 ~/.claude/skills/inkreel/scripts/check_setup.sh      # lists anything missing; installs nothing
@@ -85,6 +96,8 @@ Every character has a folder in [`assets/characters/`](assets/characters) with a
 | A first-grader in a yellow school cap and a striped shirt, drawn faceless in thin ink. He reads, turns pages and shows the book to his dog. | Tan and cream, with a curled tail. She tilts her head, leans in, wags and pricks her ears. |
 
 ## Make a video by hand
+
+These commands assume the clone install. If you installed the plugin, the kit lives under `~/.claude/plugins/cache/inkreel/inkreel/<version>/`, or you can clone the repo anywhere and use that path.
 
 ```bash
 cp -r ~/.claude/skills/inkreel/kit ./my-story && cd my-story
