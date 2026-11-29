@@ -52,7 +52,9 @@ A finger can't fold 180°, so never draw one as a hook. Around the phone's edge:
 - the middle phalanx runs along the **side**, pointing at the camera, so it is foreshortened into a short rounded **knuckle bump** just outside the edge
 - the distal phalanx lies on the **front bezel**, pointing inward, with its **nail up**
 
-In `edgeTip(y, width, length, tilt)`, the knuckle is an ellipse centred about 0.3 × width outside the edge. The distal phalanx starts there and points in, ending in the nail.
+In `edgeTip(y, width, length, tilt)`, the knuckle is an ellipse about 0.3 × width out from the finger's origin. The distal phalanx starts there and points in, ending in the nail.
+
+**The fingertips stop on the phone frame, never over the screen.** In a real grip, only the side edge shows the fingertips. The screen starts at x = 0 and the frame runs from −14 to 0. Each finger is shifted out by `dx = −4 − (length − 0.24 × width)`, so its tip cap ends at x ≈ −4. The first version let the tips reach about 50 units onto the screen. They hid the q/a/z keys and the start of the message box, so "are you still up?" read "re you".
 
 ## 4. Solving the thumb: IK with anatomical limits
 
@@ -105,6 +107,7 @@ Zoom into every hand shot (crop a still with ffmpeg) and check:
 - No digit is longer or thinner than in the rest pose. If it looks stretched, the reach clamp is off.
 - There are no inner outlines at the joints; joints show only as creases.
 - The nails are small, pink and oval, and face the viewer on the edge fingers.
+- The fingertips end on the phone frame: nothing on the screen (keys, the message box, the first letters of the text) is hidden by a finger. Only the thumb may cover keys, and only the one it presses.
 - The fingers are on the side opposite the thumb, and the wrist enters from the frame edge.
 
 ## API (`kit/src/hands.ts`)

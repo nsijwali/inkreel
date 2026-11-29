@@ -70,7 +70,10 @@ const crease2 = (tf: string, x: number, w: number, op = 0.5): string => `<g tran
  *  edge (the middle phalanx is foreshortened, pointing at us), the distal phalanx lies on the bezel
  *  pointing in, nail up. One silhouette. */
 export function edgeTip(y: number, w: number, ld: number, tilt: number): string {
-  const g = `translate(0 ${f(y)}) rotate(${f(tilt)})`;
+  // the fingertip ends ON the phone frame (x <= -4; the screen starts at x = 0), never over the screen:
+  // the whole finger shifts out so its tip cap (ld - 0.24 w from the knuckle origin) stops at the frame
+  const dx = -4 - (ld - w * 0.24);
+  const g = `translate(${f(dx)} ${f(y)}) rotate(${f(tilt)})`;
   const L0 = ld - w * 0.44;
   const knuckle: Piece = { tf: g, d: `M${f(-w * 0.82)} 0 A${f(w * 0.52)} ${f(w * 0.5)} 0 1 0 ${f(w * 0.22)} 0 A${f(w * 0.52)} ${f(w * 0.5)} 0 1 0 ${f(-w * 0.82)} 0Z` };
   const dist: Piece = { tf: `${g} translate(${f(-w * 0.22)} 0)`, d: phalanxD(L0, w * 0.9, w * 0.84) };

@@ -46,7 +46,7 @@ Hana is animated in the kit. `kit/src/hana.ts` draws her front, side, lying and 
 Her right hand holds the phone in a one-hand grip, as in real phone-holding references:
 
 - The wrist comes in from the lower right in her pink sleeve, and the heel of the palm shows below the phone.
-- **Four fingers** wrap the left edge, index highest. Each shows its bent knuckle outside the edge, and the fingertip lies on the bezel with a small pink nail.
+- **Four fingers** wrap the left edge, index highest. Each shows its bent knuckle beside the phone, and the fingertip ends on the frame with a small pink nail, never over the screen.
 - **The thumb** types: rigid bones that bend only at the MCP and IP hinges, toward the palm (IP 0–50°). It is solved by IK from the key it presses, and the whole hand slides toward far keys instead of the thumb stretching.
 - Each digit is drawn as one silhouette, so joints read as creases.
 
