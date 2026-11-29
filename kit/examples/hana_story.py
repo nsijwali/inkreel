@@ -8,7 +8,7 @@ Run:  python3 plan.py examples/hana_story.py   then   ./render.sh examples/hana_
 """
 TITLE = "Hana"
 COVER = "she typed it. then deleted it."
-TERMS = ["noticed"]
+TERMS = ["message"]
 MUSIC_PREFADED = True            # set True when your music excerpt carries its own fades (here: fade out 62.2-64.5)
 dips = []
 sfx = []
@@ -63,18 +63,18 @@ line("L3", "I hate that it's true", 16.30, 18.60, 21.1)
 line("L4", "Maybe", 21.50, 21.50, 25.9)
 line("L5", "I shouldn't", 26.32, 27.82, 31.0)
 line("L6", "Just one message", 31.28, 32.72, 35.1)
-line("L7", "Then I'll stop", 35.44, 37.60, 40.6)
+line("L7", "Then I'm done", 35.44, 37.60, 40.6)
 line("C1", "Close your eyes with me", 42.18, 44.16, 44.72)
-line("C2", "Pretend it's that easy", 44.82, 47.20, 47.60)
+line("C2", "Pretend it's simple", 44.82, 47.20, 47.60)
 line("C3", "One paper plane", 47.68, 49.08, 49.65)
 line("C4", "Over every cloud", 49.74, 52.00, 52.35)
-line("C5", "Into your city", 52.42, 53.72, 54.30)
-line("C6", "Running to your light", 54.38, 56.84, 57.25)
+line("C5", "Across the rooftops", 52.42, 53.72, 54.30)
+line("C6", "Running toward the light", 54.38, 56.84, 57.25)
 line("C7", "Hold on to me", 57.32, 58.82, 59.30)
 line("C8", "Then I'm gone like dust", 59.36, 61.82, 62.60)
 
 # the closing title is drawn inside the end scene (small, pale, at the bottom), timed here
-texts.append({"id": "END", "text": "nobody noticed", "arrive": 64.6, "from": 64.6, "to": 66.5, "px": 54, "role": "title", "inworld": True})
+texts.append({"id": "END", "text": "she logged off", "arrive": 64.6, "from": 64.6, "to": 66.5, "px": 54, "role": "title", "inworld": True})
 
 # ------------------------------------------------------------------ the phone (never captions)
 typed("T1", "are you still up?", 23.0, 25.4, 25.4, 25.9)

@@ -5,7 +5,7 @@ Hands are the first thing a viewer reads as wrong. The phone hands in the Hana f
 1. Rounded pink "paws" read as robotic.
 2. Stretchy tapered tubes read as alien tentacles. They had no joints, so nothing could bend like a finger.
 
-The version that works follows a few rules taken from real anatomy and from the owner's hand-grip references. The code is in `kit/src/hands.ts`, and the scenes that use it are `hana_phone` and `hana_typing` in `kit/src/hana_scenes.ts` (functions `phoneScene` and `phone2`).
+The version that works follows a few rules taken from real anatomy and from reference images of hands holding phones (sketches, flat vector and realistic). The code is in `kit/src/hands.ts`, and the scenes that use it are `hana_phone` and `hana_typing` in `kit/src/hana_scenes.ts` (functions `phoneScene` and `phone2`).
 
 <img src="../assets/characters/hana/hand-grip.png" alt="Hana's right hand holding a phone: four fingertips curled over the left edge, the thumb over the screen" width="260"> <img src="../assets/characters/hana/hand-typing.png" alt="The thumb on the keyboard, bent at its tip joint" width="260"> <img src="../assets/characters/hana/hand-reach.png" alt="The thumb stretched up to the send button; the whole hand slides up instead of the thumb stretching" width="260">
 
@@ -26,7 +26,7 @@ A digit is a chain of **rigid bones of fixed length** (phalanges) that meet at *
 
 ## 2. The one-hand phone grip (from the references)
 
-The references (sketches, flat vector, realistic) all agree on how a right hand holds a phone:
+Phone-grip references in every style agree on how a right hand holds a phone:
 
 - **The phone sits in one hand**, tilted about 6°. The **wrist and forearm** come up from the lower right.
 - **The palm** sits behind the phone. Its heel shows below the phone, along with two palm creases.

@@ -66,7 +66,9 @@ run((t, dt) => {
   for (const c of capList) {
     const { arrive, to } = c.t;
     // sung lines hand over to the next one without overlapping: fade ends by its first word
-    const nx = c.t.role === 'lyric' ? capList.find((d) => d.t.role === 'lyric' && d.t.arrive > arrive)?.t.arrive : undefined;
+    // the next sung line by TIME (the earliest later start), whatever order the story declares them in
+    let nx: number | undefined;
+    if (c.t.role === 'lyric') for (const d of capList) if (d.t.role === 'lyric' && d.t.arrive > arrive && (nx === undefined || d.t.arrive < nx)) nx = d.t.arrive;
     const fadeEnd = nx !== undefined ? Math.min(to + 0.26, nx) : to + 0.26;
     const fadeStart = Math.min(to, fadeEnd - 0.06);
     const vis = t >= arrive && t < (nx !== undefined ? Math.min(to + 0.3, nx) : to + 0.3);

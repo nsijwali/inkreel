@@ -233,6 +233,7 @@ function crowd(L: Layers, B: Record<string, number>, start: number, end: number)
   const back = group(L.plain), brushG = group(L.plain), hanaG = group(L.plain);
   const span = W + 500;
   const sway = { x: 0, v: 0 };
+  let lastT = -Infinity;
   return {
     draw(t, dt) {
       let m = '';
@@ -243,8 +244,8 @@ function crowd(L: Layers, B: Record<string, number>, start: number, end: number)
       }
       set(back, m);
       // she sways when a shoulder brushes her at about 6 s
-      const kick = t >= B.brush && t < B.brush + 0.02 ? 1 : 0;
-      if (kick) sway.v += 30;
+      if (lastT < B.brush && t >= B.brush) sway.v += 30;      // one push, on the frame that crosses the beat
+      lastT = t;
       sway.v += (-sway.x * 90 - sway.v * 9) * dt; sway.x += sway.v * dt;
       const br = 1 + 0.14 * Math.sin(t * 1.6);
       set(hanaG, `<g transform="translate(540 1640) rotate(${f(sway.x)}) scale(6)">${H.front({ arms: 'pocket', hunch: br, pigeon: true })}</g>`);
