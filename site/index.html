@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>inkreel: illustrated Shorts from a 20-line story file</title>
+<meta name="description" content="inkreel is a free Claude Code skill that makes vertical YouTube Shorts, Reels and TikToks from hand-drawn line art. Write a short story in Python; it draws, times, adds sound to and renders the MP4 on your machine with no API keys.">
+<link rel="canonical" href="https://nsijwali.github.io/inkreel/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="inkreel: illustrated Shorts from a 20-line story file">
+<meta property="og:description" content="A free Claude Code skill that renders line-art Shorts, Reels and TikToks locally, with no API keys.">
+<meta property="og:url" content="https://nsijwali.github.io/inkreel/">
+<meta property="og:image" content="https://nsijwali.github.io/inkreel/media/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f3ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<style>
+  :root {
+    --paper: #f7f3ea;
+    --paper-alt: #efe8d9;
+    --surface: #fffdf8;
+    --ink: #23211c;
+    --ink-muted: #5a554b;
+    --rule: #d9d0bd;
+    --accent: #a8322a;
+    --accent-press: #8c2822;
+    --on-accent: #fffdf8;
+    --code-bg: #2a2722;
+    --code-ink: #f1ebdd;
+    --code-muted: #b9b09d;
+    --radius: 8px;
+    --hand: "Nanum Pen Script", "Bradley Hand", "Segoe Print", cursive;
+    --text: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --max: 72rem;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 1rem/1.6 var(--text);
+  }
+  img, video { display: block; max-width: 100%; }
+  a { color: var(--accent); text-underline-offset: 0.18em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--hand); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0; }
+  p { text-wrap: pretty; margin: 0; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 max(1.5rem, env(safe-area-inset-left)) 0 max(1.5rem, env(safe-area-inset-right)); }
+  .skip { position: absolute; left: -999px; top: 0.5rem; background: var(--surface); padding: 0.75rem 1rem; z-index: 10; }
+  .skip:focus { left: 1rem; }
+
+  /* header */
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; border-bottom: 1px solid var(--rule); }
+  .mark { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--hand); font-size: 2.25rem; color: var(--ink); text-decoration: none; line-height: 1; }
+  nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.75rem; color: var(--ink); text-decoration: none; border-radius: 6px; transition: background-color 160ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { nav a:hover { background: var(--paper-alt); } }
+  @media (max-width: 30rem) { nav .opt { display: none; } }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 48px; padding: 0 1.5rem; border-radius: var(--radius);
+    font: 500 1rem/1 var(--text); text-decoration: none; cursor: pointer; border: 1px solid transparent;
+    transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  @media (hover: hover) and (pointer: fine) { .btn-primary:hover { background: var(--accent-press); } }
+
+  /* hero */
+  .hero { padding: 4rem 0 6rem; }
+  .hero .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2rem; align-items: center; }
+  .hero-copy { grid-column: 1 / span 7; }
+  .hero-media { grid-column: 9 / span 4; }
+  .hero h1 { font-size: clamp(3rem, 2rem + 4.5vw, 5.5rem); letter-spacing: -0.01em; }
+  .lede { margin-top: 1.5rem; font-size: 1.1875rem; max-width: 36rem; color: var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; }
+  .actions .link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+  .facts { margin-top: 2rem; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; color: var(--ink-muted); font-size: 0.9375rem; }
+  .facts li { display: flex; gap: 0.5rem; align-items: center; }
+  .phone { aspect-ratio: 9 / 16; width: 100%; max-width: 20rem; margin-left: auto; border-radius: 1.25rem; overflow: hidden; border: 1px solid var(--rule); background: var(--surface); box-shadow: 0 12px 32px -12px rgb(35 33 28 / 0.25); }
+  .phone video { width: 100%; height: 100%; object-fit: cover; }
+  .caption { margin-top: 0.75rem; font-size: 0.875rem; color: var(--ink-muted); text-align: right; }
+
+  /* story file */
+  .story { background: var(--paper-alt); padding: 6rem 0; }
+  .story .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2rem; align-items: start; }
+  .story-text { grid-column: 1 / span 4; }
+  .story-code { grid-column: 6 / span 7; min-width: 0; }
+  h2 { font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+  .story-text p { margin-top: 1rem; max-width: 34rem; }
+  .story-text p code, .install p code { font-family: var(--mono); font-size: 0.9em; background: var(--surface); padding: 0.1em 0.35em; border-radius: 4px; border: 1px solid var(--rule); }
+  pre { margin: 0; overflow-x: auto; background: var(--code-bg); color: var(--code-ink); border-radius: var(--radius); padding: 1.5rem; font: 400 0.875rem/1.7 var(--mono); tab-size: 4; }
+  pre .c { color: var(--code-muted); }
+  pre .s { color: #e8c37a; }
+  .strip { margin-top: 1.5rem; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface); }
+
+  /* examples */
+  .examples { padding: 6rem 0; }
+  .examples h2 { max-width: 40rem; }
+  .examples > .wrap > p { margin-top: 1rem; max-width: 40rem; color: var(--ink-muted); }
+  .films { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .film video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface); }
+  .film h3 { margin-top: 1rem; font-size: 2rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .film h3 span { font: 400 0.875rem/1 var(--text); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .film p { margin-top: 0.5rem; }
+  .film a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+
+  /* kit */
+  .kit { background: var(--surface); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 6rem 0; }
+  .kit dl { margin: 3rem 0 0; display: grid; grid-template-columns: 12rem 1fr; }
+  .kit dt, .kit dd { padding: 1.25rem 0; border-top: 1px solid var(--rule); margin: 0; }
+  .kit dt { font-weight: 500; padding-right: 2rem; }
+  .kit dd { max-width: 44rem; }
+
+  /* install */
+  .install { padding: 6rem 0; }
+  .install .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2rem; }
+  .install-head { grid-column: 1 / span 4; }
+  .install-head p { margin-top: 1rem; color: var(--ink-muted); }
+  .steps { grid-column: 6 / span 7; list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 2rem; min-width: 0; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 2.5rem 1fr; gap: 0 1rem; }
+  .steps li::before { content: counter(step); font-family: var(--hand); font-size: 2rem; line-height: 1; color: var(--accent); }
+  .steps h3 { font: 500 1rem/1.5 var(--text); }
+  .steps p { color: var(--ink-muted); margin-top: 0.25rem; }
+  .cmd { grid-column: 2; margin-top: 0.75rem; display: flex; align-items: stretch; min-width: 0; border-radius: var(--radius); background: var(--code-bg); }
+  .cmd pre { flex: 1; min-width: 0; padding: 1rem 1.25rem; background: transparent; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .copy {
+    flex-shrink: 0; min-width: 5.5rem; min-height: 44px; margin: 0.375rem; padding: 0 1rem; border-radius: 6px;
+    border: 1px solid #4a453c; background: transparent; color: var(--code-ink); font: 500 0.875rem/1 var(--text); cursor: pointer;
+    transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+  .copy:active { transform: scale(0.97); }
+  .cmd :focus-visible { outline-color: var(--code-ink); }
+  @media (hover: hover) and (pointer: fine) { .copy:hover { background: #3a362f; } }
+  .steps li > p, .steps li > h3 { grid-column: 2; }
+  .alt { grid-column: 6 / span 7; padding-top: 1.5rem; border-top: 1px solid var(--rule); color: var(--ink-muted); }
+  .alt .cmd { margin-top: 0.75rem; }
+  .req { grid-column: 6 / span 7; font-size: 0.9375rem; color: var(--ink-muted); }
+
+  /* footer */
+  footer { border-top: 1px solid var(--rule); padding: 3rem 0 calc(3rem + env(safe-area-inset-bottom)); font-size: 0.9375rem; color: var(--ink-muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 3rem; }
+  footer p { max-width: 40rem; }
+  footer a { color: var(--ink); }
+  footer p:last-child a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (hover: hover) and (pointer: fine) {
+    a { transition: color 160ms var(--ease-out); }
+    main a:not(.btn):hover, footer a:hover { color: var(--accent-press); text-decoration-thickness: 2px; }
+    .mark:hover { color: var(--accent); }
+  }
+
+  .nw { white-space: nowrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* tablet */
+  @media (max-width: 60rem) {
+    .hero { padding: 3rem 0 4rem; }
+    .hero-copy { grid-column: 1 / span 7; }
+    .hero-media { grid-column: 8 / span 5; }
+    .story .wrap, .install .wrap { grid-template-columns: minmax(0, 1fr); }
+    .story-text, .install-head, .story-code, .steps, .alt, .req { grid-column: 1; }
+    .films { gap: 1.25rem; }
+    .film h3 { font-size: 1.75rem; flex-direction: column; gap: 0.25rem; }
+  }
+  /* phone */
+  @media (max-width: 40rem) {
+    .hero .wrap { display: flex; flex-direction: column; align-items: stretch; }
+    .hero-media { margin-top: 1rem; }
+    .phone { max-width: 16rem; margin: 0 auto; }
+    .caption { text-align: center; }
+    .story, .examples, .kit, .install { padding: 4rem 0; }
+    .films { grid-template-columns: 1fr; gap: 3rem; }
+    .film video { max-width: 20rem; }
+    .film h3 { flex-direction: row; font-size: 2rem; }
+    .kit dl { grid-template-columns: 1fr; }
+    .kit dd { border-top: 0; padding-top: 0; }
+    .steps li { grid-template-columns: 2rem 1fr; gap: 0 0.75rem; }
+    .cmd { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap">
+    <a class="mark" href="./" aria-label="inkreel home">inkreel</a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="opt"><a href="#examples">Examples</a></li>
+        <li class="opt"><a href="#install">Install</a></li>
+        <li><a href="https://github.com/nsijwali/inkreel">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 id="hero-title">Illustrated Shorts from a <span class="nw">20-line</span> story file</h1>
+        <p class="lede">inkreel is a free Agent Skill for Claude Code. You or your agent write a short story in Python. It draws the line-art scenes, times every line so it can be read, adds sound and renders a 1080×1920 MP4 for Shorts, Reels or TikTok, all on your own machine.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#install">Install the skill</a>
+          <a class="link" href="https://github.com/nsijwali/inkreel">Read the code on GitHub</a>
+        </div>
+        <ul class="facts" aria-label="Key facts">
+          <li>No API keys</li>
+          <li>Same file, same video every time</li>
+          <li>MIT licensed</li>
+        </ul>
+      </div>
+      <div class="hero-media">
+        <div class="phone">
+          <video src="media/day88-preview.mp4" poster="media/day88-poster.jpg" muted loop playsinline controls preload="metadata" data-autoplay aria-label="Day 88, an 80-second silent story made with inkreel"></video>
+        </div>
+        <p class="caption">Day 88, 80 s, 12 scenes. Silent preview.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" aria-labelledby="story-title">
+    <div class="wrap">
+      <div class="story-text">
+        <h2 id="story-title">A story is a few lines of Python</h2>
+        <p><code>start_scene</code> picks a scene from the library, <code>beat</code> names a moment the drawing reacts to, and <code>text</code> adds a line.</p>
+        <p>The kit works out how long each line stays up: 1&nbsp;s plus 0.3&nbsp;s per word once it has fully appeared, and never less than 1.5&nbsp;s. A timeline check runs before rendering and a QA report after it.</p>
+      </div>
+      <div class="story-code">
+<pre aria-label="Rain Check story file"><code>TITLE = <span class="s">"Rain Check"</span>
+start_scene(<span class="s">"class"</span>, <span class="s">"cut to the note"</span>)
+text(<span class="s">"t1"</span>, <span class="s">"Every day, she sat two rows ahead."</span>, 84, <span class="s">"hook"</span>)
+
+start_scene(<span class="s">"note"</span>, <span class="s">"next morning"</span>, tr=<span class="s">"dissolve"</span>, dur=0.25)
+beat(<span class="s">"unfold"</span>, 0.05)
+text(<span class="s">"a"</span>, <span class="s">"Then one day, a note."</span>)
+text(<span class="s">"n1"</span>, <span class="s">"Walk me home?"</span>, 140, hand=True, extra=0.6)
+
+start_scene(<span class="s">"street"</span>, <span class="s">"cut behind them"</span>)
+beat(<span class="s">"walk"</span>); beat(<span class="s">"run"</span>, 1.0); beat(<span class="s">"meet"</span>, 3.4)
+text(<span class="s">"b"</span>, <span class="s">"So I did."</span>, 72, extra=2.4)
+
+start_scene(<span class="s">"back"</span>, <span class="s">"end"</span>); beat(<span class="s">"go"</span>)
+text(<span class="s">"c"</span>, <span class="s">"Every day after."</span>, 96, extra=1.6)</code></pre>
+        <img class="strip" src="media/rain-check-strip.png" width="1200" height="533" loading="lazy" alt="The four frames this file renders: the classroom, the note reading 'Walk me home?', the two walking down a ginkgo street, and the back shot under 'Every day after.'">
+      </div>
+    </div>
+  </section>
+
+  <section class="examples" id="examples" aria-labelledby="examples-title">
+    <div class="wrap">
+      <h2 id="examples-title">Three films made with the kit</h2>
+      <p>Each one ships in the repo with its source, so you can render it yourself or copy it as a starting point. Previews are silent and 540p.</p>
+      <ul class="films">
+        <li class="film">
+          <video src="media/day88-preview.mp4" poster="media/day88-poster.jpg" controls muted playsinline preload="none" aria-label="Day 88 preview"></video>
+          <h3>Day 88 <span>80 s</span></h3>
+          <p>For 47 days he watched her. On day 88 she left a note that said “I know. :)”</p>
+          <a href="https://github.com/nsijwali/inkreel/blob/main/kit/examples/day88_story.py">Open the story file</a>
+        </li>
+        <li class="film">
+          <video src="media/rain-check-preview.mp4" poster="media/rain-check-poster.jpg" controls muted playsinline preload="none" aria-label="Rain Check preview"></video>
+          <h3>Rain Check <span>22 s</span></h3>
+          <p>A note asks “Walk me home?”, and he does. Four scenes in about 20 lines of story.</p>
+          <a href="https://github.com/nsijwali/inkreel/blob/main/kit/examples/rain_check_story.py">Open the story file</a>
+        </li>
+        <li class="film">
+          <video src="media/sakura-park-preview.mp4" poster="media/sakura-park-poster.jpg" controls muted playsinline preload="none" aria-label="Sakura park preview"></video>
+          <h3>Sakura park <span>24 s</span></h3>
+          <p>A boy reads to his shiba under a cherry tree as the afternoon turns to golden hour. No words, ink on paper.</p>
+          <a href="https://github.com/nsijwali/inkreel/tree/main/kit/examples/sakura-park">Open the scene folder</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="kit" aria-labelledby="kit-title">
+    <div class="wrap">
+      <h2 id="kit-title">What comes in the kit</h2>
+      <dl>
+        <dt>Characters</dt>
+        <dd>A story couple drawn live in code who sit, walk, run, smile and laugh; Hana, with hands that hold and type on a phone; and a boy and his shiba for the park scene. Each has a sheet and transparent PNGs of every pose.</dd>
+        <dt>Scenes</dt>
+        <dd>14 scenes set in a Korean school and neighbourhood in autumn, from a locker corridor to a ginkgo street, plus a cherry-tree park with a pagoda, a red bridge and stone lanterns.</dd>
+        <dt>Text</dt>
+        <dd>Captions, notes and signs in one handwriting font, Nanum Pen Script, sitting on the drawing with no boxes behind them. Notes look like pencil sketches with tape and push-pins.</dd>
+        <dt>Sound</dt>
+        <dd>Generated paper, pen and clock cues, an optional music bed of your own that dips before reveals, optional narration per line, and, with a music bed, a final mix mastered to −14 LUFS.</dd>
+        <dt>Checks</dt>
+        <dd>A timeline check before rendering, and a QA report after it covering the hook, loudness, planned silence and contact sheets of the frames.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="install-head">
+        <h2 id="install-title">Install it in Claude Code</h2>
+        <p>Two commands add it to Claude Code. After that you ask for a video in plain words.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Add the marketplace</h3>
+          <div class="cmd"><pre><code>/plugin marketplace add nsijwali/inkreel</code></pre><button class="copy" type="button">Copy</button></div>
+        </li>
+        <li>
+          <h3>Install the plugin</h3>
+          <div class="cmd"><pre><code>/plugin install inkreel@inkreel</code></pre><button class="copy" type="button">Copy</button></div>
+        </li>
+        <li>
+          <h3>Check your setup</h3>
+          <p>Ask the agent to run the skill’s <code>scripts/check_setup.sh</code>. It lists anything missing and installs nothing.</p>
+        </li>
+        <li>
+          <h3>Ask for a video</h3>
+          <p>For example: “Make a silent story video about two kids who keep missing the same bus.” The agent shows you the script before it builds anything, then renders stills, the full video and a QA report.</p>
+        </li>
+      </ol>
+      <div class="alt">
+        <p>Or clone it as a plain skill, which works with any client that supports Agent Skills:</p>
+        <div class="cmd"><pre><code>git clone https://github.com/nsijwali/inkreel ~/.claude/skills/inkreel</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <p class="req">Needs macOS or Linux, Node.js 22.18 or newer, ffmpeg, Chrome or Chromium, and Python 3 with numpy and pillow.</p>
+      <p class="sr" role="status" aria-live="polite" id="copy-status"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>MIT licensed, © 2026 Nitin Sijwali. Built on <a href="https://github.com/nsijwali/inkreel/blob/main/licenses/line-art-animation-MIT.txt">line-art-animation</a> by JDhruv14, <a href="https://github.com/win4r/video-director">video-director</a> by win4r and Nanum Pen Script by Sandoll and NAVER.</p>
+    <p><a href="https://github.com/sponsors/nsijwali">Sponsor the project</a></p>
+  </div>
+</footer>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hero = document.querySelector("video[data-autoplay]");
+  if (hero && !reduce) {
+    const io = new IntersectionObserver(([e]) => { e.isIntersecting ? hero.play().catch(() => {}) : hero.pause(); });
+    io.observe(hero);
+  }
+  const status = document.getElementById("copy-status");
+  document.querySelectorAll(".copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const code = btn.parentElement.querySelector("code");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        btn.textContent = "Copied";
+        status.textContent = "Command copied to clipboard";
+      } catch {
+        getSelection().selectAllChildren(code);
+        btn.textContent = "Selected";
+        status.textContent = "Couldn't copy automatically. The command is selected, so press Ctrl+C or Command+C.";
+      }
+      setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+    });
+  });
+</script>
+</body>
+</html>
