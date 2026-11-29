@@ -1,0 +1,27 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "inkreel",
+  "description": "Short illustrated videos (YouTube Shorts, Reels, TikTok) from hand-drawn line art, rendered locally with no API keys.",
+  "owner": {
+    "name": "Nitin Sijwali",
+    "url": "https://github.com/nsijwali"
+  },
+  "plugins": [
+    {
+      "name": "inkreel",
+      "description": "Make vertical 9:16 videos from line-art characters and scenes: silent read-along stories in handwritten text, and wordless ink-on-paper scenes. A story is a small Python file; the kit draws, times, renders and checks it.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Nitin Sijwali"
+      },
+      "homepage": "https://github.com/nsijwali/inkreel",
+      "repository": "https://github.com/nsijwali/inkreel",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["video", "shorts", "animation", "line-art", "tiktok", "reels"],
+      "source": "./",
+      "strict": false,
+      "skills": ["./"]
+    }
+  ]
+}
