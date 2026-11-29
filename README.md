@@ -129,6 +129,10 @@ For new characters and places, [magnific.com](https://www.magnific.com/) has fre
 - A line seems to leave too early: holds are computed for you, so run `python3 tools/check_timeline.py timeline.json` and read its warnings.
 - Port 8748 is in use: run with `PORT=8800 ./render.sh …`.
 
+## Support
+
+inkreel is free and MIT licensed. If it saves you time, you can [sponsor the project on GitHub](https://github.com/sponsors/nsijwali) or [send a tip via PayPal](https://www.paypal.me/sijwalinitin). Starring the repo and sharing a video you made helps just as much.
+
 ## Credits and licence
 
 MIT, © 2026 Nitin Sijwali. See [LICENSE](LICENSE).
