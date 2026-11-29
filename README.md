@@ -23,7 +23,7 @@ The agent writes the script and shows it to you before it builds anything. After
 
 ## What's in the kit
 
-The story couple is drawn live in code. They can sit, walk, run and be seen from behind, and they smile and laugh (with elbows that bend the right way). A boy and his shiba from the ink-style park scene come with their own poses, and a third story character, Hana, comes as a finished design sheet.
+The story couple is drawn live in code. They can sit, walk, run and be seen from behind, and they smile and laugh (with elbows that bend the right way). A boy and his shiba from the ink-style park scene come with their own poses, and a third story character, Hana, is fully animated, with eleven scenes of her own and hands that hold and type on a phone like real hands ([how the hands are built](docs/hands.md)).
 
 There are 14 ready-made scenes set in a Korean school and neighbourhood in autumn: a locker corridor, a classroom with the Taegukgi, a library whose clock fast-forwards, a music room with a janggu, a street lined with ginkgo trees, and a back shot of the couple holding hands. The park scene adds a cherry tree, a pagoda, a red bridge and stone lanterns.
 
@@ -61,6 +61,7 @@ text("c", "Every day after.", 96, extra=1.6)
 |---|---|---|
 | Day 88 (80 s) | For 47 days he watched her. On day 88 she left a note that said "I know. :)", and the film ends with the two of them walking to school holding hands. It uses 12 scenes. | [preview](assets/day88-preview.mp4), [story file](kit/examples/day88_story.py), [script](kit/examples/day88_script.md) |
 | Rain Check (22 s) | A note asks "Walk me home?", and he does. Four scenes in about 20 lines of story. | [preview](assets/rain-check-preview.mp4), [story file](kit/examples/rain_check_story.py) |
+| Hana (66.5 s) | A lyric-style story: a girl no one notices types messages to someone she only knows online, deletes every one, and daydreams of flying to his city. Each word appears at its sung time (placeholder words here; time your own song with Whisper). It uses 15 shots across 11 scenes. | [story file](kit/examples/hana_story.py), [character](assets/characters/hana) |
 | Sakura park (24 s) | A boy reads a picture book to his shiba under a cherry tree in a Japanese park while the afternoon turns to golden hour. There are no words; it's an ink-on-paper mood piece with its own render script. | [preview](assets/sakura-park-preview.mp4), [folder](kit/examples/sakura-park) |
 
 <img src="assets/rain-check-preview.png" alt="Four frames from Rain Check: the classroom, the note 'Walk me home?', the street walk, and the back shot under 'Every day after.'" width="600">

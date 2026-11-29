@@ -4,11 +4,14 @@
 import { el, inkDefs, run, f } from '../lib/ink.ts';
 import { smooth, clamp } from '../lib/motion.ts';
 import { TL } from './timeline.ts';
-import { BUILDERS, type Layers, type Built } from './scenes.ts';
+import { BUILDERS as KIT, type Layers, type Built } from './scenes.ts';
+import { HANA_BUILDERS } from './hana_scenes.ts';
+
+const BUILDERS = { ...KIT, ...HANA_BUILDERS };
 
 const W = 1080, H = 1920;
 const stage = document.querySelector('#stage') as HTMLDivElement;
-const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Day 48, an ink-drawn silent story' });
+const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${TL.title ?? 'A story'}, an illustrated story` });
 stage.appendChild(svg);
 const { defs, filter } = inkDefs(svg, 'k');
 
@@ -62,15 +65,20 @@ run((t, dt) => {
   const night = t >= CUT;
   for (const c of capList) {
     const { arrive, to } = c.t;
-    const vis = t >= arrive && t < to + 0.3;
+    // sung lines hand over to the next one without overlapping: fade ends by its first word
+    const nx = c.t.role === 'lyric' ? capList.find((d) => d.t.role === 'lyric' && d.t.arrive > arrive)?.t.arrive : undefined;
+    const fadeEnd = nx !== undefined ? Math.min(to + 0.26, nx) : to + 0.26;
+    const fadeStart = Math.min(to, fadeEnd - 0.06);
+    const vis = t >= arrive && t < (nx !== undefined ? Math.min(to + 0.3, nx) : to + 0.3);
     c.node.style.display = vis ? '' : 'none';
     if (!vis) continue;
-    c.node.classList.toggle('night', night);
-    const out = 1 - smooth(to, to + 0.26, t);
+    c.node.classList.toggle('night', night || !!c.t.pale);
+    const out = 1 - smooth(fadeStart, fadeEnd, t);
     c.node.style.opacity = f(out);
     c.node.style.transform = `translateY(${f(-(1 - out) * 10)}px)`;
+    const wt: number[] | undefined = c.t.role === 'lyric' ? c.t.wt : undefined;   // sung line: word i appears when it is sung
     c.words.forEach((w, i) => {
-      const u = clamp((t - arrive - i * 0.04) / 0.3, 0, 1), e = 1 - Math.pow(1 - u, 3);
+      const u = clamp((t - (wt ? wt[i] : arrive + i * 0.04)) / 0.3, 0, 1), e = 1 - Math.pow(1 - u, 3);
       w.style.opacity = f(e);
       w.style.transform = c.hero ? `scale(${f(1.12 - 0.12 * e)})` : `translateY(${f((1 - e) * 16)}px)`;
     });

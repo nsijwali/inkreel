@@ -54,3 +54,14 @@ Use the same primitives and process. These recipes come from the line-art style:
 - **Bird:** a body oval, a cap blot and a tail line. Wings are two strokes flapped by a keyed curve. Hops follow a short arc.
 
 Give each creature a `draw(t, dt, pose)` function like the kids, place it with one transform, and add its beats to the story. Something that reacts (ears up, head turning toward the girl) reads as alive; something on a constant loop reads as a screensaver.
+
+## Hands
+
+Hands get their own guide: [hands.md](hands.md). In short:
+
+- 4 fingers and 1 thumb, built from rigid bones that bend only at hinges, toward the palm, within their limits.
+- Solve the thumb with IK and keep the anatomical solution, as with elbows.
+- Draw each digit as one silhouette, so joints show as creases.
+- Nails are small, pink and oval.
+- Collect hand-pose references (a phone grip, gestures) before drawing, the same way as for a character.
+

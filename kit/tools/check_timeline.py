@@ -243,7 +243,14 @@ def main():
         label = str(x.get("text", x.get("id", "?")))[:30]
         if f is not None and f >= dur:
             err(f"text '{label}' appears at {f:g} s, after the film ends")
-        if f is not None and t is not None and t - f < read_time(x.get("text", "")) - frame:
+        if x.get("role") == "lyric":
+            # sung lines are timed to the song, not to a read time: each word appears when it is sung
+            if f is not None and t is not None and t <= f:
+                err(f"lyric '{label}' leaves ({t:g}) before it is complete ({f:g})")
+            wt = x.get("wt")
+            if wt is not None and (not isinstance(wt, list) or wt != sorted(wt) or len(wt) != len(str(x.get("text", "")).split())):
+                err(f"lyric '{label}': wt must be one increasing time per word")
+        elif f is not None and t is not None and t - f < read_time(x.get("text", "")) - frame:
             warn(f"text '{label}' holds {t - f:.2f} s; it needs {read_time(x.get('text', '')):.2f} s to be read")
         role, px = x.get("role"), x.get("px")
         if isinstance(role, str) and role in TEXT_FLOORS:
@@ -255,6 +262,8 @@ def main():
     # hook: sound off, the first 3 s say what this is (SKILL.md principle 1)
     def first(role):
         ts = [x["from"] for x in texts if x.get("role") == role and x["from"] is not None]
+        if role == "hook":   # a sung line marked hook counts from its first word (it is legible as it is sung)
+            ts += [x["arrive"] for x in texts if x.get("role") == "lyric" and x.get("hook") and is_num(x.get("arrive"))]
         return min(ts) if ts else None
     hook, cta, waiver = first("hook"), first("cta"), meta.get("hookWaiver")
     if hook is None or hook > HOOK_BY:
